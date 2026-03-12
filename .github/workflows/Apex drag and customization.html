@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A-PEX ENGINES</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080a0e;
+  --bg2: #0d1117;
+  --panel: #111620;
+  --border: #1e2a3a;
+  --accent: #ff4400;
+  --accent2: #ff7700;
+  --gold: #ffd700;
+  --cyan: #00e5ff;
+  --green: #00ff88;
+  --red: #ff2244;
+  --text: #c8d8e8;
+  --dim: #4a5a6a;
+  --font: 'Orbitron', monospace;
+  --mono: 'Share Tech Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; position: relative; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── SCANLINES ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+  pointer-events: none; z-index: 9999;
+}
+
+/* ── HEADER BAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px;
+  background: linear-gradient(90deg, var(--bg2), rgba(255,68,0,0.08));
+  border-bottom: 1px solid var(--accent);
+  position: relative;
+}
+.topbar::after {
+  content: '';
+  position: absolute; bottom: -3px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.logo {
+  font-family: var(--font); font-weight: 900; font-size: 22px;
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(255,68,0,0.6);
+  letter-spacing: 0.15em;
+}
+.logo span { color: var(--accent2); }
+.hud-credits {
+  font-family: var(--font); font-size: 13px; color: var(--gold);
+  display: flex; align-items: center; gap: 8px;
+}
+.hud-credits::before { content: '◈'; color: var(--accent); }
+.nav-links { display: flex; gap: 4px; }
+.nav-btn {
+  background: none; border: 1px solid var(--border); color: var(--dim);
+  padding: 6px 12px; font-family: var(--mono); font-size: 11px;
+  cursor: pointer; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: all 0.2s;
+}
+.nav-btn:hover, .nav-btn.active {
+  border-color: var(--accent); color: var(--accent);
+  background: rgba(255,68,0,0.08);
+}
+
+/* ── MAIN MENU ── */
+#screen-menu {
+  justify-content: center; align-items: center;
+  background: radial-gradient(ellipse at 60% 40%, rgba(255,68,0,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 20% 80%, rgba(0,229,255,0.04) 0%, transparent 50%),
+              var(--bg);
+}
+.menu-hero {
+  text-align: center;
+  padding: 40px 20px;
+  position: relative;
+}
+.menu-title {
+  font-family: var(--font); font-weight: 900; font-size: clamp(48px, 8vw, 96px);
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent), var(--accent2), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  letter-spacing: 0.05em;
+  animation: titleFlicker 4s infinite;
+}
+@keyframes titleFlicker {
+  0%,96%,100% { opacity: 1; }
+  97% { opacity: 0.85; }
+  98% { opacity: 1; }
+  99% { opacity: 0.9; }
+}
+.menu-sub {
+  font-family: var(--mono); color: var(--dim); letter-spacing: 0.4em;
+  font-size: 13px; margin-top: 8px; text-transform: uppercase;
+}
+.menu-car-display {
+  width: 560px; height: 200px; margin: 40px auto;
+  position: relative;
+}
+.menu-btns {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 12px; margin-top: 20px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; color: #fff;
+  padding: 14px 48px; font-family: var(--font); font-weight: 700;
+  font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase;
+  cursor: pointer; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  transition: all 0.2s; position: relative; overflow: hidden;
+  min-width: 280px;
+}
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15));
+  opacity: 0; transition: opacity 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,68,0,0.4); }
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-secondary {
+  background: transparent; border: 1px solid var(--border); color: var(--dim);
+  padding: 10px 36px; font-family: var(--font); font-size: 12px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  cursor: pointer; clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  transition: all 0.2s; min-width: 280px;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(255,68,0,0.06); }
+
+.menu-stat-row {
+  display: flex; gap: 40px; justify-content: center;
+  margin-top: 24px;
+}
+.menu-stat { text-align: center; }
+.menu-stat-val { font-family: var(--font); font-size: 22px; color: var(--accent2); }
+.menu-stat-label { font-size: 10px; color: var(--dim); letter-spacing: 0.2em; margin-top: 2px; }
+
+/* ── AUTH SCREENS ── */
+.auth-wrap {
+  display: flex; flex: 1; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0,229,255,0.04) 0%, transparent 70%), var(--bg);
+}
+.auth-card {
+  width: 420px; padding: 40px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+}
+.auth-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+}
+.auth-title {
+  font-family: var(--font); font-weight: 700; font-size: 20px;
+  color: var(--cyan); letter-spacing: 0.2em; margin-bottom: 32px;
+  text-align: center;
+}
+.auth-title span { color: var(--accent); }
+.field-group { margin-bottom: 20px; }
+.field-label {
+  display: block; font-size: 10px; color: var(--dim);
+  letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 6px;
+}
+.field-input {
+  width: 100%; background: rgba(0,229,255,0.04);
+  border: 1px solid var(--border); color: var(--text);
+  padding: 10px 14px; font-family: var(--mono); font-size: 14px;
+  outline: none; transition: border-color 0.2s;
+}
+.field-input:focus { border-color: var(--cyan); background: rgba(0,229,255,0.06); }
+.field-input::placeholder { color: var(--dim); }
+.auth-submit {
+  width: 100%; margin-top: 8px;
+  background: linear-gradient(90deg, var(--cyan), #0088aa);
+  border: none; color: #000; padding: 12px;
+  font-family: var(--font); font-weight: 700; font-size: 13px;
+  letter-spacing: 0.2em; cursor: pointer; transition: all 0.2s;
+}
+.auth-submit:hover { box-shadow: 0 0 20px rgba(0,229,255,0.3); }
+.auth-switch {
+  text-align: center; margin-top: 20px; font-size: 12px; color: var(--dim);
+}
+.auth-switch a { color: var(--accent); cursor: pointer; text-decoration: none; }
+.auth-switch a:hover { color: var(--accent2); }
+.auth-error {
+  background: rgba(255,34,68,0.1); border: 1px solid var(--red);
+  color: var(--red); padding: 8px 12px; font-size: 12px; margin-bottom: 16px;
+  display: none;
+}
+.auth-error.show { display: block; }
+
+/* ── GARAGE / CAR SELECT ── */
+#screen-garage {
+  background: var(--bg);
+}
+.garage-grid {
+  display: grid; grid-template-columns: 1fr 340px;
+  gap: 0; flex: 1; overflow: hidden;
+}
+.garage-main {
+  padding: 24px; overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+.garage-panel {
+  padding: 24px; background: var(--panel);
+  display: flex; flex-direction: column; gap: 20px;
+  overflow-y: auto;
+}
+.section-title {
+  font-family: var(--font); font-size: 11px; color: var(--accent);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.car-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.car-card {
+  background: var(--panel); border: 1px solid var(--border);
+  padding: 16px; cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+.car-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.car-card.selected {
+  border-color: var(--accent); background: rgba(255,68,0,0.08);
+}
+.car-card.selected::before {
+  content: '▶ SELECTED';
+  position: absolute; top: 6px; right: 8px;
+  font-size: 8px; color: var(--accent); letter-spacing: 0.1em;
+}
+.car-canvas-wrap { width: 100%; height: 120px; position: relative; }
+.car-name { font-family: var(--font); font-size: 12px; color: var(--text); margin-top: 10px; }
+.car-type-tag {
+  display: inline-block; font-size: 9px; color: var(--accent2);
+  border: 1px solid var(--accent2); padding: 2px 6px;
+  letter-spacing: 0.1em; margin-top: 4px; text-transform: uppercase;
+}
+.car-stats { margin-top: 8px; }
+.stat-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10px; margin-bottom: 4px;
+}
+.stat-label { color: var(--dim); letter-spacing: 0.1em; }
+.stat-bar {
+  flex: 1; height: 3px; background: var(--border);
+  margin: 0 8px; position: relative; overflow: hidden;
+}
+.stat-fill {
+  height: 100%; background: var(--accent);
+  transition: width 0.4s ease;
+}
+.stat-val { color: var(--text); font-family: var(--font); font-size: 10px; }
+
+/* ── RACE SCREEN ── */
+#screen-race {
+  background: var(--bg);
+}
+.race-layout {
+  display: grid; grid-template-columns: 280px 1fr 280px;
+  flex: 1; overflow: hidden;
+}
+.race-side {
+  padding: 20px; background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.race-side:last-child { border-right: none; border-left: 1px solid var(--border); }
+.race-center { display: flex; flex-direction: column; }
+.track-canvas-wrap {
+  flex: 1; position: relative; overflow: hidden;
+  background: #0a0e14;
+  min-height: 400px;
+}
+#raceCanvas { width: 100%; height: 100%; display: block; }
+.race-controls {
+  padding: 16px 24px;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+}
+.mode-select {
+  display: flex; gap: 8px;
+}
+.mode-btn {
+  padding: 8px 20px; background: transparent;
+  border: 1px solid var(--border); color: var(--dim);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  cursor: pointer; transition: all 0.2s; text-transform: uppercase;
+}
+.mode-btn:hover { border-color: var(--accent); color: var(--accent); }
+.mode-btn.active {
+  background: rgba(255,68,0,0.15); border-color: var(--accent); color: var(--accent);
+}
+.race-go-btn {
+  padding: 10px 40px; background: linear-gradient(135deg, var(--accent), #cc2200);
+  border: none; color: #fff;
+  font-family: var(--font); font-weight: 700; font-size: 14px;
+  letter-spacing: 0.2em; cursor: pointer;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  transition: all 0.2s;
+}
+.race-go-btn:hover { box-shadow: 0 0 30px rgba(255,68,0,0.5); transform: scale(1.03); }
+.race-go-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* Race HUD elements */
+.hud-box {
+  background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+  padding: 12px;
+}
+.hud-label { font-size: 9px; color: var(--dim); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 4px; }
+.hud-val { font-family: var(--font); font-size: 18px; color: var(--accent2); }
+.hud-val.big { font-size: 28px; }
+.hud-val.green { color: var(--green); }
+.hud-val.red { color: var(--red); }
+.hud-val.gold { color: var(--gold); }
+
+.tire-bar { height: 6px; background: var(--border); margin-top: 4px; overflow: hidden; }
+.tire-fill { height: 100%; background: var(--green); transition: width 0.5s, background 0.5s; }
+
+.upgrade-btn {
+  width: 100%; text-align: left;
+  background: rgba(0,229,255,0.04); border: 1px solid var(--border);
+  color: var(--text); padding: 8px 12px;
+  font-family: var(--mono); font-size: 11px;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.upgrade-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.upgrade-btn .cost { color: var(--gold); font-family: var(--font); font-size: 11px; }
+
+/* ── RACE RESULT POPUP ── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+.overlay.show { display: flex; }
+.result-card {
+  width: 500px; background: var(--panel);
+  border: 1px solid var(--border);
+  position: relative;
+  animation: resultSlide 0.4s ease;
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+}
+@keyframes resultSlide {
+  from { transform: translateY(-40px) scale(0.95); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.result-header {
+  padding: 24px 28px 16px;
+  background: linear-gradient(135deg, rgba(255,68,0,0.15), transparent);
+  border-bottom: 1px solid var(--border);
+}
+.result-verdict {
+  font-family: var(--font); font-weight: 900; font-size: 36px;
+  letter-spacing: 0.1em;
+}
+.result-verdict.win { color: var(--green); text-shadow: 0 0 30px rgba(0,255,136,0.5); }
+.result-verdict.lose { color: var(--red); text-shadow: 0 0 30px rgba(255,34,68,0.5); }
+.result-body { padding: 20px 28px; }
+.result-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 13px;
+}
+.result-row:last-child { border-bottom: none; }
+.result-key { color: var(--dim); letter-spacing: 0.1em; }
+.result-val { font-family: var(--font); color: var(--text); }
+.result-val.plus { color: var(--green); }
+.result-val.minus { color: var(--red); }
+.result-footer {
+  padding: 16px 28px 24px;
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+
+/* ── MESSAGES ── */
+.msg-stack {
+  position: fixed; top: 70px; right: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+  z-index: 500; pointer-events: none;
+}
+.msg {
+  padding: 8px 14px;
+  font-size: 12px; letter-spacing: 0.05em;
+  border-left: 3px solid;
+  animation: msgIn 0.3s ease, msgOut 0.3s ease 3s forwards;
+  max-width: 260px;
+}
+@keyframes msgIn { from { opacity: 0; transform: translateX(20px); } }
+@keyframes msgOut { to { opacity: 0; transform: translateX(20px); } }
+.msg.success { background: rgba(0,255,136,0.1); border-color: var(--green); color: var(--green); }
+.msg.error { background: rgba(255,34,68,0.1); border-color: var(--red); color: var(--red); }
+.msg.info { background: rgba(0,229,255,0.1); border-color: var(--cyan); color: var(--cyan); }
+
+/* ── COUNTDOWN ── */
+.countdown-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.7);
+  display: none; align-items: center; justify-content: center;
+  z-index: 50;
+}
+.countdown-overlay.show { display: flex; }
+.countdown-num {
+  font-family: var(--font); font-weight: 900;
+  font-size: 120px; color: var(--accent);
+  text-shadow: 0 0 60px rgba(255,68,0,0.8);
+  animation: countPulse 1s ease;
+}
+@keyframes countPulse {
+  0% { transform: scale(1.4); opacity: 0; }
+  50% { transform: scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ── LEVEL BAR ── */
+.xp-bar-wrap {
+  display: flex; align-items: center; gap: 10px; font-size: 11px;
+}
+.xp-bar {
+  flex: 1; height: 4px; background: var(--border); overflow: hidden;
+}
+.xp-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold));
+  transition: width 0.5s ease;
+}
+
+/* ── UTILITY ── */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.mt-auto { margin-top: auto; }
+.text-center { text-align: center; }
+.divider {
+  height: 1px; background: var(--border); margin: 8px 0;
+}
+.tag {
+  display: inline-block; font-size: 9px; padding: 2px 8px;
+  letter-spacing: 0.15em; text-transform: uppercase; border: 1px solid;
+}
+.tag.orange { border-color: var(--accent2); color: var(--accent2); }
+.tag.cyan { border-color: var(--cyan); color: var(--cyan); }
+.tag.red { border-color: var(--red); color: var(--red); }
+.tag.gold { border-color: var(--gold); color: var(--gold); }
+
+/* weather indicators */
+.weather-icon { font-size: 22px; }
+
+/* gameover */
+.gameover-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,34,68,0.08), transparent);
+  text-align: center;
+}
+.gameover-title {
+  font-family: var(--font); font-size: 72px; font-weight: 900;
+  color: var(--red); text-shadow: 0 0 40px rgba(255,34,68,0.6);
+  margin-bottom: 12px;
+  animation: titleFlicker 3s infinite;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ MESSAGE STACK ══ -->
+<div class="msg-stack" id="msgStack"></div>
+
+<!-- ══════════════════════════════ SCREEN: MENU ══════════════════════════════ -->
+<div class="screen active" id="screen-menu">
+  <div class="topbar">
+    <div class="logo">A<span>-</span>PEX <span style="color:var(--dim);font-size:16px">ENGINES</span></div>
+    <div class="hud-credits">CREDITS: <span id="menuCredits">1,500</span></div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="showScreen('screen-login')">LOG IN</button>
+      <button class="nav-btn" onclick="showScreen('screen-register')">REGISTER</button>
+    </div>
+  </div>
+  <div class="menu-hero" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <div class="menu-title">A-PEX</div>
+    <div class="menu-title" style="font-size:clamp(24px,4vw,48px);color:var(--accent2);">ENGINES</div>
+    <div class="menu-sub">Street Racing · Drag Strip · Garage Builds</div>
+
+    <!-- Menu car canvas -->
+    <canvas id="menuCarCanvas" width="560" height="180" style="margin:28px auto;display:block;max-width:100%;"></canvas>
+
+    <div class="menu-stat-row">
+      <div class="menu-stat"><div class="menu-stat-val" id="ms-races">0</div><div class="menu-stat-label">Races Run</div></div>
+      <div class="menu-stat"><div class="menu-stat-val" id="ms-wins">0</div><div class="menu-stat-label">Wins</div></div>
+      <div class="menu-stat"><div class="menu-stat-val" id="ms-cars">1</div><div class="menu-stat-label">Cars Owned</div></div>
+      <div class="menu-stat"><div class="menu-stat-val" id="ms-level">1</div><div class="menu-stat-label">Level</div></div>
+    </div>
+
+    <div class="menu-btns">
+      <button class="btn-primary" onclick="showScreen('screen-race')">▶ START RACE</button>
+      <button class="btn-secondary" onclick="showScreen('screen-garage')">⚙ GARAGE</button>
+      <button class="btn-secondary" onclick="showScreen('screen-workshop')" style="min-width:200px;color:var(--accent2);border-color:var(--accent2);">🎨 WORKSHOP</button>
+      <button class="btn-secondary" onclick="showScreen('screen-login')" style="min-width:200px;font-size:11px;">◉ LOG IN / REGISTER</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: REGISTER ══════════════════════════════ -->
+<div class="screen" id="screen-register">
+  <div class="topbar">
+    <div class="logo">A<span>-</span>PEX <span style="color:var(--dim);font-size:16px">ENGINES</span></div>
+    <div></div>
+    <button class="nav-btn" onclick="showScreen('screen-menu')">← BACK</button>
+  </div>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title"><span>CREATE</span> ACCOUNT</div>
+      <div class="auth-error" id="reg-error"></div>
+      <div class="field-group">
+        <label class="field-label">Racer Tag</label>
+        <input class="field-input" id="reg-user" placeholder="Enter username" maxlength="20">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Email</label>
+        <input class="field-input" id="reg-email" type="email" placeholder="your@email.com">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Password</label>
+        <input class="field-input" id="reg-pass" type="password" placeholder="Min 6 characters">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Confirm Password</label>
+        <input class="field-input" id="reg-pass2" type="password" placeholder="Repeat password">
+      </div>
+      <button class="auth-submit" onclick="doRegister()">CREATE ACCOUNT ▶</button>
+      <div class="auth-switch">Already have an account? <a onclick="showScreen('screen-login')">Log in here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: LOGIN ══════════════════════════════ -->
+<div class="screen" id="screen-login">
+  <div class="topbar">
+    <div class="logo">A<span>-</span>PEX <span style="color:var(--dim);font-size:16px">ENGINES</span></div>
+    <div></div>
+    <button class="nav-btn" onclick="showScreen('screen-menu')">← BACK</button>
+  </div>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title"><span>PILOT</span> LOGIN</div>
+      <div class="auth-error" id="login-error"></div>
+      <div class="field-group">
+        <label class="field-label">Racer Tag</label>
+        <input class="field-input" id="login-user" placeholder="Username">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Password</label>
+        <input class="field-input" id="login-pass" type="password" placeholder="Password">
+      </div>
+      <button class="auth-submit" onclick="doLogin()">ENTER GARAGE ▶</button>
+      <div class="auth-switch">No account? <a onclick="showScreen('screen-register')">Register here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: GARAGE ══════════════════════════════ -->
+<div class="screen" id="screen-garage">
+  <div class="topbar">
+    <div class="logo">A<span>-</span>PEX <span style="color:var(--dim);font-size:16px">ENGINES</span></div>
+    <div class="hud-credits">CREDITS: <span id="garageCredits">1,500</span></div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="showScreen('screen-menu')">MENU</button>
+      <button class="nav-btn active">GARAGE</button>
+      <button class="nav-btn" onclick="showScreen('screen-race')">RACE</button>
+    </div>
+  </div>
+  <div class="garage-grid" style="flex:1;">
+    <div class="garage-main">
+      <div class="section-title">YOUR GARAGE — SELECT ACTIVE CAR</div>
+      <div class="car-grid" id="carGrid"></div>
+    </div>
+    <div class="garage-panel">
+      <div class="section-title">ACTIVE BUILD</div>
+      <canvas id="garageCarCanvas" width="280" height="200" style="width:100%;"></canvas>
+      <div id="activeCarName" style="font-family:var(--font);font-size:14px;color:var(--accent2);text-align:center;margin-top:8px;">—</div>
+      <div id="activeCarStats"></div>
+      <div class="divider"></div>
+      <div class="section-title">UPGRADES</div>
+      <div id="upgradePanel"></div>
+      <div class="divider"></div>
+      <div class="section-title">PAINT</div>
+      <div id="paintPanel" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;"></div>
+      <div class="mt-auto">
+        <button class="btn-primary" onclick="showScreen('screen-race')" style="width:100%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);">▶ RACE THIS CAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: RACE ══════════════════════════════ -->
+<div class="screen" id="screen-race">
+  <div class="topbar">
+    <div class="logo">A<span>-</span>PEX <span style="color:var(--dim);font-size:16px">ENGINES</span></div>
+    <div class="hud-credits">CREDITS: <span id="raceCredits">1,500</span></div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="showScreen('screen-menu')">MENU</button>
+      <button class="nav-btn" onclick="showScreen('screen-garage')">GARAGE</button>
+      <button class="nav-btn active">RACE</button>
+    </div>
+  </div>
+  <div class="race-layout" style="flex:1;">
+    <!-- LEFT PANEL -->
+    <div class="race-side">
+      <div class="section-title">YOUR CAR</div>
+      <canvas id="racePlayerCanvas" width="240" height="160" style="width:100%;"></canvas>
+      <div id="racePlayerName" style="font-family:var(--font);font-size:13px;color:var(--accent2);text-align:center;"></div>
+      <div class="divider"></div>
+      <div class="hud-box">
+        <div class="hud-label">BOOST PSI</div>
+        <div class="hud-val" id="hudBoost">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">TIRE TREAD</div>
+        <div class="hud-val" id="hudTires">100%</div>
+        <div class="tire-bar"><div class="tire-fill" id="tireFill" style="width:100%"></div></div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">TOP SPEED</div>
+        <div class="hud-val" id="hudSpeed">0 mph</div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-title">QUICK TUNE</div>
+      <button class="upgrade-btn" onclick="quickUpgrade('TIRES')">
+        <span>Replace Tires</span><span class="cost">$200</span>
+      </button>
+      <button class="upgrade-btn" onclick="quickUpgrade('TURBO')">
+        <span>Boost Turbo +2psi</span><span class="cost" id="turboCost">$500</span>
+      </button>
+      <button class="upgrade-btn" onclick="quickUpgrade('ENGINE')">
+        <span>Engine Tune</span><span class="cost" id="engineCost">$800</span>
+      </button>
+    </div>
+
+    <!-- CENTER: TRACK -->
+    <div class="race-center">
+      <div class="track-canvas-wrap">
+        <canvas id="raceCanvas"></canvas>
+        <div class="countdown-overlay" id="countdownOverlay">
+          <div class="countdown-num" id="countdownNum">3</div>
+        </div>
+      </div>
+      <div class="race-controls">
+        <div class="mode-select">
+          <button class="mode-btn active" id="modeStreet" onclick="setMode('STREET')">STREET</button>
+          <button class="mode-btn" id="modePink" onclick="setMode('PINK_SLIP')">
+            PINK SLIP <span class="tag red" style="margin-left:4px;">HIGH RISK</span>
+          </button>
+        </div>
+        <div id="weatherDisplay" style="font-size:22px;margin:0 12px;" title="Weather">☀️</div>
+        <button class="race-go-btn" id="raceGoBtn" onclick="startRace()">GO ▶</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="race-side">
+      <div class="section-title">OPPONENT</div>
+      <canvas id="raceOppCanvas" width="240" height="160" style="width:100%;"></canvas>
+      <div id="raceOppName" style="font-family:var(--font);font-size:13px;color:var(--red);text-align:center;">—</div>
+      <div class="divider"></div>
+      <div class="hud-box">
+        <div class="hud-label">THEIR BOOST</div>
+        <div class="hud-val red" id="oppBoost">?</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">THREAT LEVEL</div>
+        <div class="hud-val" id="oppThreat">—</div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-title">RACE HISTORY</div>
+      <div id="raceHistory" style="font-size:11px;color:var(--dim);display:flex;flex-direction:column;gap:4px;"></div>
+      <div class="divider"></div>
+      <div class="section-title">PLAYER STATS</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="hud-box">
+          <div class="hud-label">LEVEL</div>
+          <div class="hud-val gold" id="statLevel">1</div>
+          <div class="xp-bar-wrap" style="margin-top:6px;">
+            <span style="font-size:9px;color:var(--dim);">XP</span>
+            <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+            <span style="font-size:9px;color:var(--dim);" id="xpText">0/1000</span>
+          </div>
+        </div>
+        <div class="flex gap-8">
+          <div class="hud-box" style="flex:1;"><div class="hud-label">WINS</div><div class="hud-val green" id="statWins">0</div></div>
+          <div class="hud-box" style="flex:1;"><div class="hud-label">LOSSES</div><div class="hud-val red" id="statLoss">0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ SCREEN: GAME OVER ══════════════════════════════ -->
+<div class="screen" id="screen-gameover">
+  <div class="topbar"><div class="logo">A<span>-</span>PEX <span style="color:var(--dim);font-size:16px">ENGINES</span></div><div></div><div></div></div>
+  <div class="gameover-wrap">
+    <div class="gameover-title">GAME OVER</div>
+    <div style="color:var(--dim);font-size:14px;letter-spacing:0.2em;margin-bottom:32px;">YOU LOST ALL YOUR CARS</div>
+    <button class="btn-primary" onclick="resetGame()">↺ START FRESH</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ RACE RESULT POPUP ══════════════════════════════ -->
+<div class="overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-header">
+      <div class="result-verdict" id="resultVerdict">WIN</div>
+      <div id="resultSubtitle" style="font-size:12px;color:var(--dim);margin-top:4px;letter-spacing:0.15em;"></div>
+    </div>
+    <div class="result-body" id="resultBody"></div>
+    <div class="result-footer">
+      <button class="btn-secondary" style="clip-path:none;min-width:0;" onclick="closeResult()">CLOSE</button>
+      <button class="btn-primary" style="clip-path:none;min-width:0;" onclick="closeResult(); startRace()">REMATCH ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════
+const CAR_DB = [
+  { id:'c1', name:'Civic Type R',  bodyType:'hatch',  baseSpeed:120, baseAccel:7.5, value:5000,  color:'#3b82f6' },
+  { id:'c2', name:'Mustang GT',    bodyType:'muscle', baseSpeed:155, baseAccel:4.8, value:15000, color:'#ef4444' },
+  { id:'c3', name:'Supra MK4',     bodyType:'tuner',  baseSpeed:170, baseAccel:4.2, value:35000, color:'#f59e0b' },
+  { id:'c4', name:'GTR R35',       bodyType:'super',  baseSpeed:195, baseAccel:2.9, value:80000, color:'#10b981' },
+  { id:'c5', name:'Demon 170',     bodyType:'muscle', baseSpeed:215, baseAccel:1.6, value:150000,color:'#7f1d1d' },
+];
+
+const PAINTS = [
+  '#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6',
+  '#ec4899','#f97316','#14b8a6','#ffffff','#1f2937',
+  '#000000','#ffd700'
+];
+
+const INITIAL_PLAYER = {
+  username: 'GUEST',
+  money: 1500, xp: 0, level: 1, wins: 0, losses: 0,
+  raceHistory: [],
+  inventory: [{
+    instanceId: 'starter-1', carId:'c1', ...CAR_DB[0],
+    boost:0, tires:100, livery:'none', color:'#3b82f6',
+    upgrades:{ engine:0, turbo:0 }
+  }],
+  currentCarIndex: 0
+};
+
+// ── State ──
+let player = JSON.parse(JSON.stringify(INITIAL_PLAYER));
+let opponent = null;
+let raceMode = 'STREET';
+let raceRunning = false;
+let raceAnim = null;
+let raceData = null;
+let accounts = {}; // Simple in-memory account store
+
+// ════════════════════════════════════════════════
+//  SCREEN ROUTING
+// ════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'screen-menu')     initMenuScreen();
+  if (id === 'screen-garage')   initGarageScreen();
+  if (id === 'screen-race')     initRaceScreen();
+  if (id === 'screen-workshop') {
+    document.getElementById('wsCreditsDisplay').textContent = '$'+player.money.toLocaleString();
+    initWorkshop();
+  }
+}
+
+// ════════════════════════════════════════════════
+//  MESSAGES
+// ════════════════════════════════════════════════
+function addMsg(text, type='info') {
+  const el = document.createElement('div');
+  el.className = `msg ${type}`;
+  el.textContent = text;
+  document.getElementById('msgStack').appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+// ════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════
+function doRegister() {
+  const u = document.getElementById('reg-user').value.trim();
+  const e = document.getElementById('reg-email').value.trim();
+  const p = document.getElementById('reg-pass').value;
+  const p2 = document.getElementById('reg-pass2').value;
+  const errEl = document.getElementById('reg-error');
+  errEl.classList.remove('show');
+
+  if (!u || u.length < 3) return showAuthError(errEl, 'Username must be 3+ characters');
+  if (!e.includes('@')) return showAuthError(errEl, 'Enter a valid email');
+  if (p.length < 6) return showAuthError(errEl, 'Password must be 6+ characters');
+  if (p !== p2) return showAuthError(errEl, 'Passwords do not match');
+  if (accounts[u]) return showAuthError(errEl, 'Username already taken');
+
+  accounts[u] = { email: e, password: p, playerData: JSON.parse(JSON.stringify(INITIAL_PLAYER)) };
+  accounts[u].playerData.username = u;
+  player = accounts[u].playerData;
+  addMsg(`Welcome to A-Pex, ${u}!`, 'success');
+  showScreen('screen-menu');
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  errEl.classList.remove('show');
+
+  if (!accounts[u]) return showAuthError(errEl, 'Account not found');
+  if (accounts[u].password !== p) return showAuthError(errEl, 'Wrong password');
+
+  player = accounts[u].playerData;
+  addMsg(`Welcome back, ${u}!`, 'success');
+  showScreen('screen-menu');
+}
+
+function showAuthError(el, msg) {
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// ════════════════════════════════════════════════
+//  CAR DRAWING
+// ════════════════════════════════════════════════
+function drawCar(ctx, cx, cy, color, bodyType, scale=1.0, livery='none', small=false) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath(); ctx.ellipse(0,16,22,6,0,0,Math.PI*2); ctx.fill();
+
+  // Tires
+  ctx.fillStyle = '#0a0a0a';
+  const tireW = 10, tireH = 18;
+  [[-18,18],[8,18],[-18,-22],[8,-22]].forEach(([tx,ty]) => {
+    ctx.fillRect(tx, ty, tireW, tireH);
+    // Rim
+    ctx.fillStyle = '#555';
+    ctx.beginPath(); ctx.arc(tx+5, ty+9, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#0a0a0a';
+  });
+
+  // Body
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  if (bodyType === 'hatch') {
+    ctx.moveTo(-14,-30); ctx.lineTo(14,-30);
+    ctx.quadraticCurveTo(16,0,14,30); ctx.lineTo(-14,30);
+    ctx.quadraticCurveTo(-16,0,-14,-30);
+  } else if (bodyType === 'muscle') {
+    ctx.moveTo(-16,-32); ctx.lineTo(16,-32);
+    ctx.lineTo(17,32); ctx.lineTo(-17,32);
+  } else if (bodyType === 'super') {
+    ctx.moveTo(-12,-36); ctx.lineTo(12,-36);
+    ctx.lineTo(18,32); ctx.lineTo(-18,32);
+  } else {
+    ctx.moveTo(-14,-32); ctx.lineTo(14,-32);
+    ctx.quadraticCurveTo(15,0,15,30); ctx.lineTo(-15,30);
+    ctx.quadraticCurveTo(-15,0,-14,-32);
+  }
+  ctx.fill();
+
+  // Body shading
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillRect(-14,0,28,32);
+
+  // Livery
+  if (livery === 'stripes') {
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillRect(-3,-34,2,68); ctx.fillRect(1,-34,2,68);
+  } else if (livery === 'carbon') {
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(-12,-28,24,20); ctx.fillRect(-12,16,24,16);
+  } else if (livery === 'flames') {
+    ctx.fillStyle = '#ff8800';
+    ctx.beginPath();
+    ctx.moveTo(-14,-28); ctx.quadraticCurveTo(-6,-8,-14,12);
+    ctx.moveTo(14,-28); ctx.quadraticCurveTo(6,-8,14,12);
+    ctx.fill();
+  }
+
+  // Windshield
+  ctx.fillStyle = 'rgba(60,140,200,0.5)';
+  ctx.fillRect(-11,-16,22,12);
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fillRect(-9,-14,8,4);
+
+  // Spoiler
+  if (['tuner','super','muscle'].includes(bodyType)) {
+    ctx.fillStyle = livery==='carbon' ? '#111' : color;
+    ctx.fillRect(-18,28,36,5);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillRect(-18,28,36,5);
+  }
+
+  // Headlights
+  ctx.fillStyle = '#ffffaa'; ctx.fillRect(-12,-31,5,3); ctx.fillRect(7,-31,5,3);
+  // Taillights
+  ctx.fillStyle = '#ff2200'; ctx.fillRect(-12,30,5,3); ctx.fillRect(7,30,5,3);
+
+  // Boost glow
+  ctx.restore();
+}
+
+function renderCarCanvas(canvasId, carData, scale=2.0) {
+  const cvs = document.getElementById(canvasId);
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  // Grid floor
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0,0,cvs.width,cvs.height);
+  ctx.strokeStyle = '#1e2a3a'; ctx.lineWidth = 1;
+  for(let x=0;x<cvs.width;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cvs.height);ctx.stroke();}
+  for(let y=0;y<cvs.height;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cvs.width,y);ctx.stroke();}
+  drawCar(ctx, cvs.width/2, cvs.height/2, carData.color, carData.bodyType, scale, carData.livery||'none');
+}
+
+// ════════════════════════════════════════════════
+//  MENU SCREEN
+// ════════════════════════════════════════════════
+function initMenuScreen() {
+  updateAllCredits();
+  document.getElementById('ms-races').textContent = player.wins + player.losses;
+  document.getElementById('ms-wins').textContent = player.wins;
+  document.getElementById('ms-cars').textContent = player.inventory.length;
+  document.getElementById('ms-level').textContent = player.level;
+
+  const car = player.inventory[player.currentCarIndex];
+  renderCarCanvas('menuCarCanvas', car, 2.5);
+}
+
+// ════════════════════════════════════════════════
+//  GARAGE SCREEN
+// ════════════════════════════════════════════════
+function initGarageScreen() {
+  updateAllCredits();
+  buildCarGrid();
+  renderActiveCar();
+}
+
+function buildCarGrid() {
+  const grid = document.getElementById('carGrid');
+  grid.innerHTML = '';
+  player.inventory.forEach((car, idx) => {
+    const card = document.createElement('div');
+    card.className = 'car-card' + (idx === player.currentCarIndex ? ' selected' : '');
+    card.innerHTML = `
+      <canvas id="cardCanvas_${idx}" width="200" height="100" style="width:100%;height:80px;"></canvas>
+      <div class="car-name">${car.name}</div>
+      <div class="car-type-tag">${car.bodyType}</div>
+      <div class="car-stats">
+        <div class="stat-row"><span class="stat-label">SPEED</span><div class="stat-bar"><div class="stat-fill" style="width:${(car.baseSpeed/220*100).toFixed(0)}%;background:var(--accent)"></div></div><span class="stat-val">${Math.round(car.baseSpeed)}</span></div>
+        <div class="stat-row"><span class="stat-label">ACCEL</span><div class="stat-bar"><div class="stat-fill" style="width:${((10-car.baseAccel)/9*100).toFixed(0)}%;background:var(--cyan)"></div></div><span class="stat-val">${car.baseAccel.toFixed(1)}s</span></div>
+        <div class="stat-row"><span class="stat-label">TIRES</span><div class="stat-bar"><div class="stat-fill" style="width:${car.tires.toFixed(0)}%;background:${car.tires>50?'var(--green)':car.tires>20?'var(--accent2)':'var(--red)'}"></div></div><span class="stat-val">${car.tires.toFixed(0)}%</span></div>
+      </div>`;
+    card.onclick = () => selectCar(idx);
+    grid.appendChild(card);
+    setTimeout(() => renderCarCanvas(`cardCanvas_${idx}`, car, 1.6), 50);
+  });
+}
+
+function selectCar(idx) {
+  player.currentCarIndex = idx;
+  buildCarGrid();
+  renderActiveCar();
+}
+
+function renderActiveCar() {
+  const car = player.inventory[player.currentCarIndex];
+  renderCarCanvas('garageCarCanvas', car, 2.2);
+  document.getElementById('activeCarName').textContent = car.name.toUpperCase();
+
+  document.getElementById('activeCarStats').innerHTML = `
+    <div class="car-stats" style="margin-top:10px;">
+      <div class="stat-row"><span class="stat-label">SPEED</span><div class="stat-bar"><div class="stat-fill" style="width:${(car.baseSpeed/220*100).toFixed(0)}%;background:var(--accent)"></div></div><span class="stat-val">${Math.round(car.baseSpeed)} mph</span></div>
+      <div class="stat-row"><span class="stat-label">0-60</span><div class="stat-bar"><div class="stat-fill" style="width:${((10-car.baseAccel)/9*100).toFixed(0)}%;background:var(--cyan)"></div></div><span class="stat-val">${car.baseAccel.toFixed(1)}s</span></div>
+      <div class="stat-row"><span class="stat-label">BOOST</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100,car.boost*5)}%;background:var(--accent2)"></div></div><span class="stat-val">${car.boost} psi</span></div>
+      <div class="stat-row"><span class="stat-label">TIRES</span><div class="stat-bar"><div class="stat-fill" style="width:${car.tires.toFixed(0)}%;background:${car.tires>50?'var(--green)':car.tires>20?'var(--accent2)':'var(--red)'}"></div></div><span class="stat-val">${car.tires.toFixed(0)}%</span></div>
+    </div>`;
+
+  // Upgrades
+  document.getElementById('upgradePanel').innerHTML = `
+    <button class="upgrade-btn" onclick="purchaseUpgrade('TIRES')"><span>New Tires (${car.tires.toFixed(0)}% → 100%)</span><span class="cost">$200</span></button>
+    <button class="upgrade-btn" onclick="purchaseUpgrade('TURBO')" style="margin-top:4px;"><span>Boost Turbo (lvl ${car.upgrades.turbo})</span><span class="cost">$${500+(car.upgrades.turbo*200)}</span></button>
+    <button class="upgrade-btn" onclick="purchaseUpgrade('ENGINE')" style="margin-top:4px;"><span>Engine Tune (lvl ${car.upgrades.engine})</span><span class="cost">$${800+(car.upgrades.engine*400)}</span></button>
+  `;
+
+  // Paint swatches
+  const pp = document.getElementById('paintPanel');
+  pp.innerHTML = '';
+  PAINTS.forEach(hex => {
+    const sw = document.createElement('div');
+    sw.style.cssText = `width:28px;height:28px;background:${hex};cursor:pointer;border:2px solid ${car.color===hex?'#fff':'transparent'};transition:transform 0.1s;`;
+    sw.onmouseenter = () => sw.style.transform = 'scale(1.2)';
+    sw.onmouseleave = () => sw.style.transform = '';
+    sw.onclick = () => { player.inventory[player.currentCarIndex].color = hex; renderActiveCar(); buildCarGrid(); };
+    pp.appendChild(sw);
+  });
+}
+
+function purchaseUpgrade(type) {
+  const car = player.inventory[player.currentCarIndex];
+  let cost = 0;
+  if (type==='TIRES') cost = 200;
+  else if (type==='TURBO') cost = 500 + (car.upgrades.turbo*200);
+  else if (type==='ENGINE') cost = 800 + (car.upgrades.engine*400);
+
+  if (player.money < cost) { addMsg('Not enough credits!', 'error'); return; }
+  player.money -= cost;
+
+  if (type==='TIRES') { car.tires = 100; addMsg('New tires installed!', 'success'); }
+  else if (type==='TURBO') { car.boost += 2; car.upgrades.turbo++; addMsg('Turbo upgraded!', 'success'); }
+  else if (type==='ENGINE') { car.baseSpeed += 5; car.baseAccel = Math.max(1.0, car.baseAccel-0.2); car.upgrades.engine++; addMsg('Engine tuned!', 'success'); }
+
+  updateAllCredits();
+  renderActiveCar();
+  buildCarGrid();
+}
+
+// ════════════════════════════════════════════════
+//  RACE SCREEN
+// ════════════════════════════════════════════════
+let currentWeather = 0;
+let currentSlick = 0;
+
+function initRaceScreen() {
+  updateAllCredits();
+  generateOpponent();
+  refreshRaceHUD();
+  renderTrackIdle();
+  updateUpgradeCosts();
+  renderRaceHistory();
+}
+
+function generateOpponent() {
+  const tier = Math.min(Math.floor(player.level/3), CAR_DB.length-1);
+  const carIdx = raceMode==='PINK_SLIP' ? Math.min(tier+1,CAR_DB.length-1) : tier;
+  const base = CAR_DB[carIdx];
+  const sc = 1 + (player.level*0.05);
+  currentWeather = Math.random()>0.75 ? Math.random()*0.6 : 0;
+  currentSlick = Math.random()*0.4;
+
+  opponent = {
+    name: `RACER X`, carId: base.id,
+    bodyType: base.bodyType,
+    baseSpeed: base.baseSpeed*sc,
+    baseAccel: Math.max(1.5, base.baseAccel/sc),
+    boost: Math.floor(Math.random()*player.level*2),
+    tires: 85+Math.random()*15,
+    color: PAINTS[Math.floor(Math.random()*PAINTS.length)],
+    livery: ['none','stripes','flames','carbon'][Math.floor(Math.random()*4)],
+  };
+
+  renderCarCanvas('raceOppCanvas', opponent, 2.0);
+  document.getElementById('raceOppName').textContent = `${opponent.name} (${base.name})`;
+  document.getElementById('oppBoost').textContent = opponent.boost + ' psi';
+
+  const threat = opponent.baseSpeed > player.inventory[player.currentCarIndex].baseSpeed+20 ? '🔴 HEAVY' :
+                 opponent.baseSpeed > player.inventory[player.currentCarIndex].baseSpeed ? '🟡 MEDIUM' : '🟢 LIGHT';
+  document.getElementById('oppThreat').textContent = threat;
+
+  // Weather display
+  const wIcons = currentWeather > 0.4 ? '🌧️' : currentWeather > 0.1 ? '🌦️' : '☀️';
+  document.getElementById('weatherDisplay').textContent = wIcons;
+  document.getElementById('weatherDisplay').title = currentWeather > 0 ? `Rain (${(currentWeather*100).toFixed(0)}%)` : 'Clear';
+}
+
+function refreshRaceHUD() {
+  const car = player.inventory[player.currentCarIndex];
+  renderCarCanvas('racePlayerCanvas', car, 2.0);
+  document.getElementById('racePlayerName').textContent = car.name.toUpperCase();
+  document.getElementById('hudBoost').textContent = car.boost + ' psi';
+  document.getElementById('hudTires').textContent = car.tires.toFixed(0) + '%';
+  document.getElementById('tireFill').style.width = car.tires+'%';
+  document.getElementById('tireFill').style.background = car.tires>50?'var(--green)':car.tires>20?'var(--accent2)':'var(--red)';
+  document.getElementById('hudSpeed').textContent = Math.round(car.baseSpeed) + ' mph';
+  document.getElementById('statLevel').textContent = player.level;
+  document.getElementById('xpFill').style.width = (player.xp/(player.level*1000)*100)+'%';
+  document.getElementById('xpText').textContent = `${player.xp}/${player.level*1000}`;
+  document.getElementById('statWins').textContent = player.wins;
+  document.getElementById('statLoss').textContent = player.losses;
+  updateUpgradeCosts();
+}
+
+function updateUpgradeCosts() {
+  const car = player.inventory[player.currentCarIndex];
+  const tc = document.getElementById('turboCost');
+  const ec = document.getElementById('engineCost');
+  if (tc) tc.textContent = `$${500+(car.upgrades.turbo*200)}`;
+  if (ec) ec.textContent = `$${800+(car.upgrades.engine*400)}`;
+}
+
+function quickUpgrade(type) {
+  purchaseUpgrade(type);
+  refreshRaceHUD();
+}
+
+function setMode(mode) {
+  raceMode = mode;
+  document.getElementById('modeStreet').classList.toggle('active', mode==='STREET');
+  document.getElementById('modePink').classList.toggle('active', mode==='PINK_SLIP');
+  generateOpponent();
+}
+
+function renderTrackIdle() {
+  const cvs = document.getElementById('raceCanvas');
+  const wrap = cvs.parentElement;
+  cvs.width = wrap.clientWidth || 600;
+  cvs.height = wrap.clientHeight || 400;
+  const ctx = cvs.getContext('2d');
+  drawTrackBg(ctx, cvs.width, cvs.height, 0);
+}
+
+function drawTrackBg(ctx, w, h, cameraY) {
+  // Sky gradient
+  const sky = ctx.createLinearGradient(0,0,0,h*0.5);
+  sky.addColorStop(0,'#050810'); sky.addColorStop(1,'#0d1520');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,w,h*0.5);
+
+  // Road
+  ctx.fillStyle = '#141a22'; ctx.fillRect(w*0.15,0,w*0.7,h);
+
+  // Road edges
+  ctx.fillStyle = '#1e2a3a'; ctx.fillRect(w*0.14,0,8,h); ctx.fillRect(w*0.85,0,8,h);
+
+  // Center dashes
+  const dashH = 60, dashGap = 40, total = dashH+dashGap;
+  ctx.fillStyle = '#ffd700';
+  const offset = (cameraY % total);
+  for(let y=-total+offset; y<h; y+=total) {
+    ctx.fillRect(w/2-2, y, 4, dashH);
+  }
+
+  // Guardrails
+  ctx.strokeStyle = '#2a3a4a'; ctx.lineWidth = 2;
+  for(let i=0;i<5;i++){
+    const y = ((cameraY*0.3 + i*120) % (h+120)) - 120;
+    ctx.beginPath(); ctx.moveTo(w*0.12,y); ctx.lineTo(w*0.12,y+80); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w*0.88,y); ctx.lineTo(w*0.88,y+80); ctx.stroke();
+  }
+
+  // Rain effect
+  if(currentWeather > 0.1) {
+    ctx.strokeStyle = `rgba(150,200,255,${currentWeather*0.4})`;
+    ctx.lineWidth = 1;
+    for(let i=0;i<30*currentWeather;i++){
+      const rx = Math.random()*w, ry = Math.random()*h;
+      ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx+2,ry+12); ctx.stroke();
+    }
+  }
+}
+
+// ── Race Physics ──
+function calcPerformance(car) {
+  const speed = car.baseSpeed * 0.5;
+  const accel = (10 - car.baseAccel) * 15;
+  const boost = car.boost * 5;
+  const tires = car.tires * 0.5;
+  const weather = currentWeather * 40;
+  const slick = currentSlick * 30;
+  const stab = 0.7 + Math.random()*0.3;
+  let score = (speed + accel + boost + tires) * stab - weather - slick;
+  score = Math.max(50, score);
+  const time = 1000/score + 4.0;
+
+  const path = [];
+  let cx = 0;
+  for(let i=0;i<=30;i++){
+    const wobble = (1-stab)*(Math.random()-0.5)*60;
+    cx += wobble;
+    path.push({ pct: i/30, ox: cx });
+  }
+  return { time, score, path, stab };
+}
+
+// ════════════════════════════════════════════════
+//  RACE ANIMATION
+// ════════════════════════════════════════════════
+function startRace() {
+  const car = player.inventory[player.currentCarIndex];
+  if (car.tires <= 5) { addMsg('Tires are gone! Fix them first.', 'error'); return; }
+  if (!opponent) generateOpponent();
+
+  document.getElementById('raceGoBtn').disabled = true;
+  runCountdown(3, () => doRace());
+}
+
+function runCountdown(n, cb) {
+  const overlay = document.getElementById('countdownOverlay');
+  const numEl = document.getElementById('countdownNum');
+  overlay.classList.add('show');
+
+  if(n > 0) {
+    numEl.textContent = n;
+    numEl.style.animation = 'none';
+    void numEl.offsetWidth;
+    numEl.style.animation = 'countPulse 1s ease forwards';
+    setTimeout(() => runCountdown(n-1, cb), 1000);
+  } else {
+    numEl.textContent = 'GO!';
+    numEl.style.color = 'var(--green)';
+    numEl.style.animation = 'none'; void numEl.offsetWidth;
+    numEl.style.animation = 'countPulse 0.6s ease forwards';
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      numEl.style.color = 'var(--accent)';
+      cb();
+    }, 700);
+  }
+}
+
+function doRace() {
+  const car = player.inventory[player.currentCarIndex];
+  const pRes = calcPerformance(car);
+  const oRes = calcPerformance(opponent);
+  raceRunning = true;
+  const startTime = performance.now();
+  const duration = Math.max(pRes.time, oRes.time)*1000 + 1200;
+
+  const cvs = document.getElementById('raceCanvas');
+  const w = cvs.width, h = cvs.height;
+
+  function frame(now) {
+    if (!raceRunning) return;
+    const elapsed = now - startTime;
+    const pProg = Math.min(1, elapsed/(pRes.time*1000));
+    const oProg = Math.min(1, elapsed/(oRes.time*1000));
+    const lead = Math.max(pProg, oProg);
+    const camY = lead * 6000;
+
+    const ctx = cvs.getContext('2d');
+    drawTrackBg(ctx, w, h, camY);
+
+    // Draw cars on track
+    const drawRacer = (prog, laneX, result, carData) => {
+      const dist = prog * 6000, leadDist = lead * 6000;
+      const screenY = h*0.7 + (leadDist-dist)*0.08;
+      const pi = Math.floor(prog*(result.path.length-1));
+      const seg = result.path[pi]||{ox:0};
+      const nx = result.path[Math.min(pi+1,result.path.length-1)]||seg;
+      const sp = (prog*(result.path.length-1))%1;
+      const ox = seg.ox + (nx.ox-seg.ox)*sp;
+      const sx = laneX + ox*0.3;
+
+      // trail
+      ctx.strokeStyle = carData.color;
+      ctx.globalAlpha = 0.15; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx,screenY);
+      ctx.lineTo(sx, Math.min(h, screenY+30)); ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      const sc = 0.5 + prog*0.4;
+      drawCar(ctx, sx, screenY, carData.color, carData.bodyType, sc, carData.livery||'none');
+    };
+
+    drawRacer(pProg, w*0.38, pRes, car);
+    drawRacer(oProg, w*0.62, oRes, opponent);
+
+    // Progress bars at top
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(w*0.1, 10, w*0.8, 22);
+    ctx.fillStyle = car.color; ctx.fillRect(w*0.1+2, 12, (w*0.8-4)*pProg, 8);
+    ctx.fillStyle = opponent.color; ctx.fillRect(w*0.1+2, 22, (w*0.8-4)*oProg, 8);
+    ctx.fillStyle = '#666'; ctx.font = '10px monospace';
+    ctx.fillText('YOU', w*0.1+4, 20); ctx.fillText('OPP', w*0.1+4, 30);
+
+    if (elapsed < duration) {
+      raceAnim = requestAnimationFrame(frame);
+    } else {
+      raceRunning = false;
+      resolveRace(pRes, oRes);
+    }
+  }
+  raceAnim = requestAnimationFrame(frame);
+}
+
+function resolveRace(pRes, oRes) {
+  const won = pRes.time < oRes.time;
+  const car = player.inventory[player.currentCarIndex];
+  const tireLoss = 5 + Math.random()*12;
+  car.tires = Math.max(0, car.tires - tireLoss);
+
+  let moneyDelta = 0, xpGain = 0;
+  let wonCar = null;
+
+  if (won) {
+    xpGain = 100 + opponent.boost*10;
+    moneyDelta = raceMode==='PINK_SLIP' ? 0 : Math.floor(500 + opponent.baseSpeed*2);
+    player.xp += xpGain;
+    player.money += moneyDelta;
+    player.wins++;
+
+    if (player.xp >= player.level*1000) {
+      player.level++;
+      player.xp = 0;
+      addMsg(`⬆ LEVEL UP! Now Level ${player.level}`, 'success');
+    }
+
+    if (raceMode==='PINK_SLIP') {
+      wonCar = {
+        instanceId: `won-${Date.now()}`, carId: opponent.carId,
+        name: CAR_DB.find(c=>c.id===opponent.carId)?.name || 'Unknown',
+        bodyType: opponent.bodyType, baseSpeed: opponent.baseSpeed,
+        baseAccel: opponent.baseAccel, boost: opponent.boost, tires: 50,
+        color: opponent.color, livery: opponent.livery,
+        upgrades:{ engine:0, turbo:0 }, value: Math.floor(opponent.baseSpeed*100)
+      };
+      player.inventory.push(wonCar);
+    }
+  } else {
+    player.losses++;
+    if (raceMode==='PINK_SLIP') {
+      player.inventory.splice(player.currentCarIndex, 1);
+      player.currentCarIndex = 0;
+      if (player.inventory.length === 0) { showScreen('screen-gameover'); return; }
+    }
+  }
+
+  player.raceHistory.unshift({
+    won, mode: raceMode, car: car.name, opponent: opponent.name,
+    time: pRes.time.toFixed(3), oppTime: oRes.time.toFixed(3),
+    money: moneyDelta
+  });
+  if (player.raceHistory.length > 10) player.raceHistory.pop();
+
+  showResult(won, pRes, oRes, moneyDelta, xpGain, wonCar, tireLoss);
+  refreshRaceHUD();
+  updateAllCredits();
+  document.getElementById('raceGoBtn').disabled = false;
+  generateOpponent();
+  renderRaceHistory();
+}
+
+function showResult(won, pRes, oRes, money, xp, wonCar, tireLoss) {
+  const overlay = document.getElementById('resultOverlay');
+  const verdict = document.getElementById('resultVerdict');
+  const sub = document.getElementById('resultSubtitle');
+  const body = document.getElementById('resultBody');
+
+  verdict.textContent = won ? 'VICTORY' : 'DEFEAT';
+  verdict.className = 'result-verdict ' + (won ? 'win' : 'lose');
+  sub.textContent = raceMode === 'PINK_SLIP' ? '◈ PINK SLIP RACE' : '◈ STREET RACE';
+
+  const rows = [
+    ['YOUR TIME', `${pRes.time.toFixed(3)}s`, ''],
+    ['OPPONENT TIME', `${oRes.time.toFixed(3)}s`, ''],
+    ['TIRE WEAR', `-${tireLoss.toFixed(1)}%`, 'minus'],
+    ['XP GAINED', won ? `+${xp}` : '+0', won?'plus':''],
+    ['CREDITS', won && money ? `+$${money.toLocaleString()}` : raceMode==='PINK_SLIP'&&won ? '+ OPPONENT\'S CAR' : '$0', won?'plus':''],
+  ];
+  if (wonCar) rows.push(['CAR WON', wonCar.name, 'plus']);
+
+  body.innerHTML = rows.map(([k,v,cls]) =>
+    `<div class="result-row"><span class="result-key">${k}</span><span class="result-val ${cls}">${v}</span></div>`
+  ).join('');
+
+  overlay.classList.add('show');
+}
+
+function closeResult() {
+  document.getElementById('resultOverlay').classList.remove('show');
+}
+
+function renderRaceHistory() {
+  const hist = document.getElementById('raceHistory');
+  if (!hist) return;
+  if (player.raceHistory.length === 0) {
+    hist.innerHTML = '<span style="color:var(--dim);font-style:italic;">No races yet</span>';
+    return;
+  }
+  hist.innerHTML = player.raceHistory.slice(0,5).map(r =>
+    `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);">
+      <span style="color:${r.won?'var(--green)':'var(--red)'}">${r.won?'W':'L'}</span>
+      <span>${r.car}</span>
+      <span style="color:var(--dim)">${r.time}s</span>
+      <span style="color:${r.money>0?'var(--gold)':'var(--dim)'}">${r.money>0?'+$'+r.money:''}</span>
+    </div>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════════
+//  UTILITY
+// ════════════════════════════════════════════════
+function updateAllCredits() {
+  const fmt = '$' + Math.floor(player.money).toLocaleString();
+  ['menuCredits','garageCredits','raceCredits'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = fmt;
+  });
+}
+
+function resetGame() {
+  player = JSON.parse(JSON.stringify(INITIAL_PLAYER));
+  showScreen('screen-menu');
+  addMsg('New game started!', 'info');
+}
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+window.addEventListener('resize', () => {
+  const activeScreen = document.querySelector('.screen.active')?.id;
+  if (activeScreen === 'screen-race') {
+    const cvs = document.getElementById('raceCanvas');
+    const wrap = cvs.parentElement;
+    cvs.width = wrap.clientWidth;
+    cvs.height = wrap.clientHeight;
+    renderTrackIdle();
+  }
+});
+
+// Init first screen
+initMenuScreen();
+
+// ════════════════════════════════════════════════
+//  WORKSHOP SCREEN
+// ════════════════════════════════════════════════
+function initWorkshop() {
+  // Guard — only init once
+  if (window._workshopReady) { wsCreateCarModel(); return; }
+  window._workshopReady = true;
+
+  const colorPalette = [
+    { name: 'Striped Sapphire', rgb: [50,100,200] },
+    { name: 'Florala Orchid',   rgb: [120,80,150]  },
+    { name: 'Checkers Cobalt',  rgb: [80,120,220]  },
+    { name: 'Candy Red',        rgb: [255,26,26]   },
+    { name: 'Neon Green',       rgb: [57,255,20]   },
+    { name: 'Gold Flake',       rgb: [255,215,0]   },
+    { name: 'Electric Purple',  rgb: [191,0,255]   },
+    { name: 'Rust Orange',      rgb: [224,122,24]  },
+  ];
+
+  const wsParts = [
+    { id:1, name:'Spoiler',      type:'Exterior'    },
+    { id:2, name:'Rims',         type:'Wheels'      },
+    { id:3, name:'Hood Scoop',   type:'Exterior'    },
+    { id:4, name:'Neon Lights',  type:'Lighting'    },
+    { id:5, name:'Exhaust',      type:'Performance' },
+    { id:6, name:'Body Kit',     type:'Exterior'    },
+    { id:7, name:'Window Tint',  type:'Glass'       },
+    { id:8, name:'Hydraulics',   type:'Suspension'  },
+    { id:9, name:'Custom Paint', type:'Exterior'    },
+  ];
+  const wsColors = [
+    {id:1,name:'Candy Red'},{id:2,name:'Metallic Blue'},{id:3,name:'Pearl White'},
+    {id:4,name:'Neon Green'},{id:5,name:'Chrome'},{id:6,name:'Matte Black'},
+    {id:7,name:'Electric Purple'},{id:8,name:'Gold Flake'},{id:9,name:'Lime Green'},
+  ];
+  const wsInventory = [
+    {id:1,partId:1,colorId:3,cost:299.99},{id:2,partId:2,colorId:5,cost:799.99},
+    {id:3,partId:3,colorId:6,cost:149.99},{id:4,partId:4,colorId:4,cost:99.99},
+    {id:5,partId:5,colorId:5,cost:249.99},{id:6,partId:6,colorId:1,cost:899.99},
+    {id:7,partId:7,colorId:2,cost:79.99}, {id:8,partId:8,colorId:8,cost:1299.99},
+    {id:9,partId:9,colorId:9,cost:549.99},{id:10,partId:1,colorId:7,cost:349.99},
+    {id:11,partId:2,colorId:1,cost:749.99},
+  ];
+
+  window._ws = {
+    colorPalette, wsParts, wsColors, wsInventory,
+    selectedPart: 'wheels',
+    selectedColor: colorPalette[0],
+    isCustomCarLoaded: false,
+    customCarImg: null,
+  };
+
+  // Populate color dropdown
+  const colorSel = document.getElementById('ws-colorSelect');
+  colorPalette.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.name; o.textContent = c.name;
+    colorSel.appendChild(o);
+  });
+  colorSel.onchange = () => {
+    window._ws.selectedColor = colorPalette.find(c => c.name === colorSel.value);
+    wsUpdateColorInfo();
+  };
+  wsUpdateColorInfo();
+
+  // Upload handler
+  document.getElementById('ws-uploadBtn').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file && file.type === 'image/png') {
+      const reader = new FileReader();
+      reader.onload = e => {
+        window._ws.isCustomCarLoaded = true;
+        wsUpdateCarModelWithImage(e.target.result);
+        document.getElementById('ws-output').textContent = 'Custom car uploaded! Click a part to customise it.';
+      };
+      reader.readAsDataURL(file);
+    } else { addMsg('Please upload a PNG file', 'error'); }
+  });
+
+  wsCreateCarModel();
+}
+
+function wsRandBetween(min, max) { return Math.floor(Math.random()*(max-min+1)+min); }
+
+function wsGetComputedColor(name) {
+  const m = {
+    'Candy Red':'#ff1a1a','Metallic Blue':'#1a66ff','Pearl White':'#f5f5f5',
+    'Neon Green':'#39ff14','Chrome':'#cccccc','Matte Black':'#222222',
+    'Electric Purple':'#bf00ff','Gold Flake':'#ffd700','Lime Green':'#32cd32',
+    'Rust Orange':'#e07a18',
+  };
+  return m[name] || '#888';
+}
+
+function wsUpdateColorInfo() {
+  const c = window._ws.selectedColor;
+  document.getElementById('ws-colorInfo').textContent = `Color: ${c.name} · RGB(${c.rgb.join(',')})`;
+}
+
+function wsCreateCarModel(imageSrc) {
+  const {wsInventory, wsColors, wsParts} = window._ws;
+  const container = document.getElementById('ws-carModel');
+  container.innerHTML = '';
+
+  let carBase;
+  if (imageSrc) {
+    const img = document.createElement('img');
+    img.src = imageSrc;
+    img.style.cssText = 'position:absolute;width:400px;height:120px;top:130px;left:50px;z-index:1;object-fit:cover;';
+    container.appendChild(img);
+    carBase = img;
+  } else {
+    carBase = document.createElement('div');
+    carBase.style.cssText = `position:absolute;width:400px;height:120px;background:rgba(224,122,24,0.85);border-radius:30px 100px 10px 10px;top:130px;left:50px;z-index:1;`;
+    container.appendChild(carBase);
+  }
+
+  // Windshield
+  const win = document.createElement('div');
+  win.style.cssText = 'position:absolute;width:100px;height:60px;background:rgba(80,180,255,0.35);border-radius:10px 30px 10px 10px;top:85px;left:180px;z-index:2;cursor:pointer;transition:all 0.2s;';
+  win.className = 'ws-part';
+  win.dataset.partName = 'Window Tint';
+  win.addEventListener('mouseenter', () => win.style.filter='brightness(1.6)');
+  win.addEventListener('mouseleave', () => win.style.filter='');
+  win.addEventListener('click', () => wsSelectPart(win));
+  container.appendChild(win);
+
+  // Wheels
+  [{left:'90px',top:'210px'},{left:'330px',top:'210px'}].forEach((pos, i) => {
+    const w = document.createElement('div');
+    w.style.cssText = `position:absolute;width:60px;height:60px;background:#111;border-radius:50%;border:5px solid #333;top:${pos.top};left:${pos.left};z-index:3;cursor:pointer;transition:all 0.2s;`;
+    w.className = 'ws-part';
+    w.dataset.partName = 'Rims';
+    w.addEventListener('mouseenter', () => w.style.boxShadow='0 0 12px 4px rgba(224,122,24,0.6)');
+    w.addEventListener('mouseleave', () => w.style.boxShadow='');
+    w.addEventListener('click', () => wsSelectPart(w));
+    container.appendChild(w);
+  });
+
+  // Random parts from inventory
+  const picked = [], used = new Set();
+  while (picked.length < wsRandBetween(3,5)) {
+    const it = wsInventory[wsRandBetween(0, wsInventory.length-1)];
+    if (!used.has(it.partId)) { picked.push(it); used.add(it.partId); }
+  }
+  let totalCost = 0;
+  let pHtml = '<div style="color:var(--cyan);font-size:11px;letter-spacing:0.1em;margin-bottom:4px;">PARTS</div>';
+  let cHtml = '<div style="color:var(--cyan);font-size:11px;letter-spacing:0.1em;margin-bottom:4px;">COLORS</div>';
+
+  picked.forEach(it => {
+    const part  = wsParts.find(p=>p.id===it.partId);
+    const color = wsColors.find(c=>c.id===it.colorId);
+    totalCost += it.cost;
+    pHtml += `<div style="font-size:11px;padding:2px 0;">${part.name}</div>`;
+    cHtml += `<div style="font-size:11px;padding:2px 0;">${color.name}</div>`;
+    wsAddPartVisual(container, part, color, carBase, win);
+  });
+
+  document.getElementById('ws-partInfo').innerHTML  = pHtml;
+  document.getElementById('ws-colorStats').innerHTML = cHtml;
+  document.getElementById('ws-costInfo').innerHTML   = `<div style="color:var(--cyan);font-size:11px;letter-spacing:0.1em;margin-bottom:4px;">TOTAL COST</div><div style="font-size:13px;color:var(--gold);">$${totalCost.toFixed(2)}</div>`;
+
+  wsAddGlitchOverlays(container);
+}
+
+function wsUpdateCarModelWithImage(src) { wsCreateCarModel(src); }
+
+function wsAddPartVisual(c, part, color, carBase, win) {
+  const cv = wsGetComputedColor(color.name);
+  const mk = (css) => {
+    const d = document.createElement('div');
+    d.className = 'ws-part';
+    d.style.cssText = css + ';position:absolute;cursor:pointer;transition:all 0.2s;';
+    d.dataset.partName = part.name;
+    d.addEventListener('mouseenter', () => d.style.filter='brightness(1.5)');
+    d.addEventListener('mouseleave', () => d.style.filter='');
+    d.addEventListener('click', () => wsSelectPart(d));
+    c.appendChild(d);
+  };
+  switch(part.type) {
+    case 'Exterior':
+      if (part.name==='Spoiler')      mk(`width:80px;height:20px;background:${cv};top:65px;left:310px;border-radius:2px;transform:skew(-20deg);z-index:5;`);
+      if (part.name==='Hood Scoop')   mk(`width:60px;height:15px;background:${cv};top:115px;left:120px;border-radius:30% 30% 0 0;z-index:5;`);
+      if (part.name==='Body Kit')     mk(`width:440px;height:20px;background:${cv};top:250px;left:30px;border-radius:10px;z-index:2;`);
+      if (part.name==='Custom Paint') mk(`width:400px;height:120px;background:${cv};opacity:0.55;top:130px;left:50px;border-radius:30px 100px 10px 10px;z-index:2;`);
+      break;
+    case 'Wheels':
+      [{left:'90px',top:'210px'},{left:'330px',top:'210px'}].forEach(pos => mk(`width:40px;height:40px;background:${cv};border-radius:50%;top:${pos.top};left:${pos.left};margin:10px;z-index:4;`));
+      break;
+    case 'Lighting':
+      [{left:'50px',top:'140px'},{left:'420px',top:'140px'}].forEach(pos => mk(`width:20px;height:10px;background:${cv};border-radius:50%;top:${pos.top};left:${pos.left};box-shadow:0 0 10px 5px ${cv};z-index:5;`));
+      mk(`width:380px;height:5px;background:${cv};top:255px;left:60px;box-shadow:0 0 15px 8px ${cv};z-index:0;`);
+      break;
+    case 'Performance':
+      mk(`width:20px;height:10px;background:${cv};top:230px;left:40px;border-radius:0 5px 5px 0;z-index:4;`);
+      break;
+    case 'Glass':
+      mk(`width:100px;height:60px;background:${cv};opacity:0.7;top:85px;left:180px;border-radius:10px 30px 10px 10px;z-index:3;`);
+      break;
+    case 'Suspension':
+      carBase.style.transform = 'rotate(-4deg)';
+      win.style.transform = 'rotate(-4deg)';
+      mk(`width:30px;height:15px;background:${cv};top:230px;left:200px;border-radius:5px;z-index:2;`);
+      break;
+  }
+}
+
+function wsSelectPart(el) {
+  document.querySelectorAll('.ws-part').forEach(p => p.style.boxShadow='');
+  el.style.boxShadow = '0 0 16px 6px rgba(255,68,0,0.7)';
+  const name = el.dataset.partName || 'part';
+  document.getElementById('ws-output').textContent = `Selected: ${name} — apply a color or use the actions below.`;
+  addMsg(`Selected: ${name}`, 'info');
+}
+
+function wsApplyColor() {
+  const sel = document.querySelectorAll('.ws-part');
+  sel.forEach(p => {
+    if (p.style.boxShadow && p.style.boxShadow.includes('255,68,0')) {
+      const c = window._ws.selectedColor;
+      p.style.background = `rgb(${c.rgb.join(',')})`;
+    }
+  });
+  addMsg(`Color applied!`, 'success');
+}
+
+function wsRandomize() {
+  wsCreateCarModel(window._ws.isCustomCarLoaded ? window._ws.customImgSrc : null);
+  addMsg('Car randomized!', 'info');
+}
+
+function wsAddGlitchOverlays(c) {
+  const colors = ['rgba(255,0,0,0.15)','rgba(0,255,0,0.12)','rgba(0,0,255,0.12)'];
+  const offsets = ['-4px','3px','-2px'];
+  colors.forEach((col, i) => {
+    const d = document.createElement('div');
+    d.style.cssText = `position:absolute;inset:0;z-index:20;pointer-events:none;background:transparent;background-image:linear-gradient(0deg,${col} 10%,transparent 10%,transparent 90%,${col} 90%);background-size:100% 5px;transform:translateX(${offsets[i]});opacity:0.4;mix-blend-mode:screen;`;
+    c.appendChild(d);
+  });
+  const scan = document.createElement('div');
+  scan.style.cssText = 'position:absolute;inset:0;z-index:25;pointer-events:none;background-image:linear-gradient(0deg,rgba(0,0,0,0.15) 25%,transparent 25%,transparent 50%,rgba(0,0,0,0.15) 50%,rgba(0,0,0,0.15) 75%,transparent 75%,transparent);background-size:100% 4px;opacity:0.25;';
+  c.appendChild(scan);
+}
+</script>
+
+<!-- ══════════════════════════════ SCREEN: WORKSHOP ══════════════════════════════ -->
+<div class="screen" id="screen-workshop" style="background:var(--bg);">
+  <div class="topbar">
+    <div class="logo">A<span>-</span>PEX <span style="color:var(--dim);font-size:16px">WORKSHOP</span></div>
+    <div class="hud-credits">CREDITS: <span id="wsCreditsDisplay">—</span></div>
+    <button class="nav-btn" onclick="showScreen('screen-menu')">← BACK</button>
+  </div>
+
+  <div style="flex:1;display:flex;gap:0;overflow:hidden;min-height:0;">
+    <!-- Left sidebar -->
+    <div style="width:220px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;">
+      <div class="section-title" style="color:var(--accent2);">🎨 CUSTOMISE</div>
+
+      <div>
+        <div class="field-label">Select Part</div>
+        <select id="ws-partSelect" class="field-input" style="width:100%;padding:6px;font-size:11px;">
+          <option value="wheels">Wheels</option>
+          <option value="frontBumper">Front Bumper</option>
+          <option value="dashboard">Dashboard</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="field-label">Select Color</div>
+        <select id="ws-colorSelect" class="field-input" style="width:100%;padding:6px;font-size:11px;"></select>
+        <div id="ws-colorInfo" style="font-size:10px;color:var(--dim);margin-top:4px;"></div>
+      </div>
+
+      <button class="btn-primary" style="clip-path:none;font-size:11px;padding:8px;" onclick="wsApplyColor()">Apply Color</button>
+      <button class="btn-secondary" style="clip-path:none;font-size:11px;padding:8px;" onclick="wsRandomize()">↺ Randomize</button>
+
+      <div class="divider"></div>
+      <div class="section-title" style="color:var(--accent2);">ACTIONS</div>
+      <button class="btn-secondary" style="clip-path:none;font-size:11px;padding:8px;" onclick="addMsg('High-detail render costs 20 credits','info')">⚡ High-Detail Render</button>
+      <button class="btn-secondary" style="clip-path:none;font-size:11px;padding:8px;" onclick="addMsg('Convert to 3D costs 50 credits','info')">🔲 Convert to 3D</button>
+      <button class="btn-secondary" style="clip-path:none;font-size:11px;padding:8px;" onclick="addMsg('Build saved!','success')">💾 Save Build</button>
+
+      <div class="divider"></div>
+      <div class="section-title" style="color:var(--accent2);">UPLOAD CAR</div>
+      <label for="ws-uploadBtn" style="display:block;padding:8px;background:var(--accent);color:#fff;border-radius:2px;font-size:11px;text-align:center;cursor:pointer;letter-spacing:0.1em;">📁 UPLOAD PNG</label>
+      <input type="file" id="ws-uploadBtn" accept="image/png" style="display:none;">
+
+      <div class="divider"></div>
+      <div class="section-title" style="color:var(--accent2);">AI TOOLS</div>
+      <button class="btn-secondary" style="clip-path:none;font-size:10px;padding:6px;" onclick="window.open('https://krea.ai','_blank')">🌐 Krea AI</button>
+      <button class="btn-secondary" style="clip-path:none;font-size:10px;padding:6px;" onclick="window.open('https://leonardo.ai','_blank')">🌐 Leonardo AI</button>
+    </div>
+
+    <!-- Main canvas area -->
+    <div style="flex:1;display:flex;flex-direction:column;padding:14px;gap:10px;overflow:hidden;min-width:0;">
+      <div style="font-size:12px;color:var(--dim);letter-spacing:0.15em;">CAR CUSTOMIZATION GARAGE &nbsp;·&nbsp; Click any part to select · Apply colors · Upload your own PNG</div>
+
+      <!-- Car model viewport -->
+      <div id="ws-carModel" style="position:relative;width:100%;height:300px;background:var(--panel);border:1px solid var(--border);overflow:hidden;flex-shrink:0;"></div>
+
+      <div id="ws-output" style="font-size:11px;color:var(--dim);min-height:18px;">Hover a part to highlight it · Click to select</div>
+
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex-shrink:0;">
+        <div id="ws-partInfo"  style="background:var(--panel);border:1px solid var(--border);padding:10px;font-size:11px;min-height:60px;"></div>
+        <div id="ws-colorStats" style="background:var(--panel);border:1px solid var(--border);padding:10px;font-size:11px;min-height:60px;"></div>
+        <div id="ws-costInfo"  style="background:var(--panel);border:1px solid var(--border);padding:10px;font-size:11px;min-height:60px;"></div>
+      </div>
+
+      <!-- 3D Model Theory Card -->
+      <div style="background:var(--panel);border:1px solid var(--border);padding:14px;font-size:11px;color:var(--dim);line-height:1.6;overflow-y:auto;flex:1;">
+        <div style="color:var(--cyan);font-size:12px;letter-spacing:0.15em;margin-bottom:8px;">3D MODEL DISSECTION THEORY</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="color:var(--text);margin-bottom:4px;">1. 2D → 3D CONVERSION</div>
+            Use AI Image-to-3D tools (Hyper3D, Meshy) to generate an initial mesh (OBJ/GLB) by estimating depth. For dissectable internals, Blender or Maya modeling is recommended.
+          </div>
+          <div>
+            <div style="color:var(--text);margin-bottom:4px;">2. MESH DISSECTION</div>
+            Use Blender's Bisect Tool or Boolean operations to split the mesh into separate components — body panels, engine, suspension — for exploded-view or reveal animations.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
