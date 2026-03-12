@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAR PASSPORT — Digital Garage</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --ink: #0a0b0d;
+  --ink2: #111318;
+  --panel: #161820;
+  --border: #22262f;
+  --orange: #e07a18;
+  --orange2: #ff9933;
+  --rust: #c94a1a;
+  --gold: #d4a017;
+  --cyan: #00d4e8;
+  --dim: #4a5060;
+  --text: #d0d4dc;
+  --white: #f0ede6;
+  --ff: 'Bebas Neue', sans-serif;
+  --fs: 'Syne', sans-serif;
+  --fm: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--fm);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── NOISE TEXTURE OVERLAY ─── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--ink2); }
+::-webkit-scrollbar-thumb { background: var(--orange); }
+
+/* ══════════════════════════════
+   LANDING / GARAGE SCREEN
+══════════════════════════════ */
+#screen-garage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#screen-passport {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.garage-header {
+  padding: 24px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: var(--ff);
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  color: var(--white);
+}
+.logo span { color: var(--orange); }
+
+.garage-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.garage-hero::before {
+  content: 'PASSPORT';
+  position: absolute;
+  font-family: var(--ff);
+  font-size: clamp(100px, 20vw, 260px);
+  color: rgba(255,255,255,0.018);
+  letter-spacing: 0.05em;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.hero-title {
+  font-family: var(--ff);
+  font-size: clamp(44px, 8vw, 96px);
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 0.95;
+  margin-bottom: 12px;
+}
+.hero-title span { color: var(--orange); }
+
+.hero-sub {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 48px;
+  text-align: center;
+}
+
+/* ─── CAR GRID ─── */
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 24px 40px;
+  margin: 0 auto;
+}
+
+.car-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.car-card:hover {
+  border-color: var(--orange);
+  transform: translateY(-2px);
+}
+
+.car-card-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+  background: var(--ink2);
+}
+
+.car-card-img-placeholder {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, var(--ink2), var(--panel));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+}
+
+.car-card-body {
+  padding: 14px 16px;
+}
+
+.car-card-name {
+  font-family: var(--ff);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.car-card-vin {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+.car-card-specs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.spec-pill {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  color: var(--dim);
+}
+.spec-pill.orange { border-color: var(--orange); color: var(--orange); }
+
+.car-card-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.car-price {
+  font-family: var(--ff);
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+}
+
+.car-owners {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--dim);
+}
+
+/* ─── ADD CAR CARD ─── */
+.add-car-card {
+  background: transparent;
+  border: 2px dashed var(--border);
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 12px;
+  transition: border-color 0.2s;
+  padding: 24px;
+}
+.add-car-card:hover { border-color: var(--orange); }
+.add-car-card:hover .add-icon { color: var(--orange); }
+
+.add-icon {
+  font-size: 36px;
+  color: var(--dim);
+  transition: color 0.2s;
+}
+
+.add-label {
+  font-family: var(--ff);
+  font-size: 18px;
+  letter-spacing: 0.15em;
+  color: var(--dim);
+}
+
+/* ─── UPLOAD MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  font-family: var(--ff);
+  font-size: 24px;
+  letter-spacing: 0.1em;
+  color: var(--white);
+}
+
+.modal-close {
+  background: none; border: none;
+  color: var(--dim); font-size: 20px;
+  cursor: pointer; padding: 4px 8px;
+}
+.modal-close:hover { color: var(--white); }
+
+.modal-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+.field-row { display: flex; flex-direction: column; gap: 6px; }
+.field-row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.field-label {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.field-input {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--fm);
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.field-input:focus { border-color: var(--orange); }
+
+.upload-zone {
+  border: 2px dashed var(--border);
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.upload-zone:hover, .upload-zone.drag { border-color: var(--orange); background: rgba(224,122,24,0.05); }
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-zone-icon { font-size: 28px; margin-bottom: 8px; }
+.upload-zone-label { font-size: 11px; letter-spacing: 0.15em; color: var(--dim); }
+.upload-zone-preview { max-height: 120px; max-width: 100%; margin-top: 10px; }
+.upload-zone-filename { font-size: 10px; color: var(--cyan); margin-top: 6px; }
+
+.btn-submit {
+  background: var(--orange);
+  border: none;
+  color: #fff;
+  font-family: var(--ff);
+  font-size: 18px;
+  letter-spacing: 0.15em;
+  padding: 14px 24px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+}
+.btn-submit:hover { background: var(--orange2); }
+
+/* ══════════════════════════════
+   PASSPORT PAGE
+══════════════════════════════ */
+.passport-back {
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-back {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--dim);
+  font-family: var(--fm);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-back:hover { border-color: var(--orange); color: var(--orange); }
+
+.passport-header-info {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.passport-make {
+  font-family: var(--ff);
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  color: var(--white);
+}
+
+.passport-vin-tag {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+  background: var(--ink2);
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+}
+
+/* ─── HERO SPLIT ─── */
+.passport-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 460px;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 768px) {
+  .passport-hero { grid-template-columns: 1fr; }
+  .car-grid { grid-template-columns: 1fr; }
+}
+
+.passport-viewer {
+  position: relative;
+  background: var(--ink2);
+  overflow: hidden;
+}
+
+.viewer-tabs {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.vtab {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  padding: 5px 10px;
+  background: rgba(10,11,13,0.8);
+  border: 1px solid var(--border);
+  color: var(--dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.vtab.active, .vtab:hover { border-color: var(--orange); color: var(--orange); background: rgba(224,122,24,0.1); }
+
+#passportCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.passport-2d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 20px;
+  background: var(--ink2);
+  display: none;
+}
+
+.viewer-controls {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+}
+
+.vbtn {
+  width: 32px; height: 32px;
+  background: rgba(10,11,13,0.85);
+  border: 1px solid var(--border);
+  color: var(--dim);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.vbtn:hover { border-color: var(--orange); color: var(--orange); }
+
+/* ─── PASSPORT INFO PANEL ─── */
+.passport-info {
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+}
+
+.info-title-block {
+  border-left: 3px solid var(--orange);
+  padding-left: 14px;
+}
+
+.info-car-name {
+  font-family: var(--ff);
+  font-size: 42px;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  line-height: 0.95;
+}
+
+.info-car-sub {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+.market-price {
+  font-family: var(--ff);
+  font-size: 36px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.price-change {
+  font-size: 11px;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+}
+
+/* ─── SPEC GRID ─── */
+.spec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+
+.spec-cell {
+  background: var(--ink2);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spec-cell-label {
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.spec-cell-val {
+  font-family: var(--ff);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  color: var(--white);
+}
+
+.spec-cell-unit {
+  font-size: 9px;
+  color: var(--orange);
+  letter-spacing: 0.1em;
+}
+
+/* ─── OWNERSHIP TIMELINE ─── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.section-title-text {
+  font-family: var(--ff);
+  font-size: 16px;
+  letter-spacing: 0.15em;
+  color: var(--white);
+}
+
+.ownership-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.owner-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+.owner-row:last-child { border-bottom: none; }
+
+.owner-num {
+  width: 22px; height: 22px;
+  background: var(--orange);
+  color: #fff;
+  font-family: var(--ff);
+  font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.owner-num.current { background: var(--cyan); color: var(--ink); }
+
+.owner-name { flex: 1; color: var(--text); letter-spacing: 0.05em; }
+.owner-date { color: var(--dim); font-size: 10px; }
+.owner-price { color: var(--gold); font-family: var(--ff); font-size: 14px; }
+
+/* ─── MODS LIST ─── */
+.mods-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--ink2);
+  border-left: 2px solid var(--border);
+  font-size: 11px;
+  transition: border-color 0.15s;
+}
+.mod-row:hover { border-left-color: var(--orange); }
+
+.mod-name { color: var(--text); }
+.mod-brand { color: var(--dim); font-size: 10px; }
+.mod-tag {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  padding: 2px 8px;
+  border: 1px solid;
+}
+.mod-tag.perf { border-color: var(--orange); color: var(--orange); }
+.mod-tag.aero { border-color: var(--cyan); color: var(--cyan); }
+.mod-tag.wheel { border-color: var(--gold); color: var(--gold); }
+.mod-tag.int { border-color: #a78bfa; color: #a78bfa; }
+
+/* ─── FULL PAGE SECTIONS ─── */
+.passport-sections {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+  .passport-sections { grid-template-columns: 1fr; }
+}
+
+.section-col {
+  padding: 28px 32px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.section-col:last-child { border-right: none; }
+
+/* ─── EDITOR PANEL ─── */
+.editor-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 0;
+  display: none;
+  flex-direction: column;
+}
+.editor-panel.open { display: flex; }
+
+.editor-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.etab {
+  flex: 1;
+  padding: 12px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--dim);
+  background: none;
+  border-right: 1px solid var(--border);
+  transition: all 0.15s;
+}
+.etab:last-child { border-right: none; }
+.etab.active, .etab:hover { color: var(--orange); border-bottom-color: var(--orange); }
+
+.editor-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.swatch {
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.swatch:hover, .swatch.active { border-color: var(--white); transform: scale(1.1); }
+
+.rim-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rim-opt {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  padding: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+.rim-opt:hover, .rim-opt.active { border-color: var(--orange); color: var(--orange); }
+
+.rim-icon { font-size: 22px; margin-bottom: 4px; }
+
+.btn-edit {
+  background: none;
+  border: 1px solid var(--orange);
+  color: var(--orange);
+  font-family: var(--fm);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-edit:hover { background: var(--orange); color: #fff; }
+
+/* ─── VIN CARD ─── */
+.vin-card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vin-number {
+  font-family: var(--ff);
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  word-break: break-all;
+}
+
+.vin-decode {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.vin-char {
+  text-align: center;
+  padding: 4px;
+  background: var(--panel);
+}
+
+.vin-char-val {
+  font-family: var(--ff);
+  font-size: 16px;
+  color: var(--orange);
+}
+
+.vin-char-label {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+
+/* ─── TORQUE / HP BAR ─── */
+.stat-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stat-bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.stat-bar-label { color: var(--dim); }
+.stat-bar-value { color: var(--white); font-family: var(--ff); font-size: 13px; }
+
+.stat-bar-track {
+  height: 4px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--orange), var(--gold));
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+/* ─── TOAST ─── */
+.toast-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--panel);
+  border-left: 3px solid var(--orange);
+  padding: 10px 16px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards;
+  max-width: 280px;
+}
+.toast.success { border-color: var(--cyan); color: var(--cyan); }
+.toast.error { border-color: #ff4444; color: #ff4444; }
+
+@keyframes toastIn { from { opacity:0; transform:translateX(20px); } }
+@keyframes toastOut { to { opacity:0; transform:translateX(20px); } }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.fade-up {
+  animation: fadeUp 0.5s ease both;
+}
+
+.fade-up-1 { animation-delay: 0.05s; }
+.fade-up-2 { animation-delay: 0.12s; }
+.fade-up-3 { animation-delay: 0.19s; }
+
+/* ─── SHARE BUTTON ─── */
+.share-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--dim);
+  font-family: var(--fm);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.share-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* ─── OWN INDICATOR ─── */
+.own-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  padding: 3px 8px;
+}
+
+.own-dot {
+  width: 6px; height: 6px;
+  background: var(--cyan);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:0.3; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOAST ══ -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- ══════════════════════ SCREEN: GARAGE ══════════════════════ -->
+<div id="screen-garage">
+  <div class="garage-header">
+    <div class="logo">CAR<span>PASSPORT</span></div>
+    <div style="font-size:10px;letter-spacing:0.25em;color:var(--dim);">DIGITAL GARAGE · EVERY CAR IS A WEBPAGE</div>
+  </div>
+
+  <div class="garage-hero">
+    <div class="hero-title fade-up">YOUR CAR<br><span>IS A WEBSITE</span></div>
+    <div class="hero-sub fade-up fade-up-1">upload once · share forever · track everything</div>
+
+    <div class="car-grid fade-up fade-up-2" id="carGrid">
+      <!-- Cars populate here -->
+      <div class="add-car-card" onclick="openModal()">
+        <div class="add-icon">＋</div>
+        <div class="add-label">ADD YOUR CAR</div>
+        <div style="font-size:10px;letter-spacing:0.15em;color:var(--dim);text-align:center;">Upload 2D images · 3D model<br>Get a full profile page</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ UPLOAD MODAL ══════════════════════ -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">NEW CAR PASSPORT</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="field-row two">
+        <div class="field-row">
+          <div class="field-label">Make / Model</div>
+          <input class="field-input" id="f-make" placeholder="Nissan Skyline R34">
+        </div>
+        <div class="field-row">
+          <div class="field-label">Year</div>
+          <input class="field-input" id="f-year" placeholder="1999" maxlength="4">
+        </div>
+      </div>
+
+      <div class="field-row two">
+        <div class="field-row">
+          <div class="field-label">Engine</div>
+          <input class="field-input" id="f-engine" placeholder="RB26DETT 2.6L Twin Turbo">
+        </div>
+        <div class="field-row">
+          <div class="field-label">Drivetrain</div>
+          <input class="field-input" id="f-drive" placeholder="AWD">
+        </div>
+      </div>
+
+      <div class="field-row two">
+        <div class="field-row">
+          <div class="field-label">Horsepower (HP)</div>
+          <input class="field-input" id="f-hp" placeholder="450" type="number">
+        </div>
+        <div class="field-row">
+          <div class="field-label">Torque (ft-lb)</div>
+          <input class="field-input" id="f-torque" placeholder="380" type="number">
+        </div>
+      </div>
+
+      <div class="field-row two">
+        <div class="field-row">
+          <div class="field-label">Boost (PSI)</div>
+          <input class="field-input" id="f-boost" placeholder="18.5">
+        </div>
+        <div class="field-row">
+          <div class="field-label">Market Price ($)</div>
+          <input class="field-input" id="f-price" placeholder="85000" type="number">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-label">Modifications (comma separated)</div>
+        <input class="field-input" id="f-mods" placeholder="HKS GT2 Turbo Kit, Nismo Headers, Cusco Coilovers, Work Wheels VS-XX">
+      </div>
+
+      <div class="field-row">
+        <div class="field-label">2D Car Images (PNG/JPG — select multiple)</div>
+        <div class="upload-zone" id="zone-2d">
+          <input type="file" id="input-2d" accept="image/*" multiple onchange="handle2DUpload(event)">
+          <div class="upload-zone-icon">🖼</div>
+          <div class="upload-zone-label">Drop images or click to browse</div>
+          <div id="preview-2d" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-label">3D Model (.glb / .gltf — optional)</div>
+        <div class="upload-zone" id="zone-3d">
+          <input type="file" id="input-3d" accept=".glb,.gltf" onchange="handle3DUpload(event)">
+          <div class="upload-zone-icon">🔲</div>
+          <div class="upload-zone-label">Drop .glb or .gltf model or click to browse</div>
+          <div id="preview-3d" class="upload-zone-filename"></div>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="createPassport()">CREATE PASSPORT ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SCREEN: PASSPORT ══════════════════════ -->
+<div id="screen-passport">
+
+  <!-- Back bar -->
+  <div class="passport-back">
+    <button class="btn-back" onclick="goGarage()">← GARAGE</button>
+    <div class="passport-header-info">
+      <div class="passport-make" id="pp-topname">—</div>
+      <div class="passport-vin-tag" id="pp-topvin">VIN —</div>
+      <div class="own-badge" id="pp-ownbadge" style="display:none;">
+        <div class="own-dot"></div>YOU OWN THIS CAR
+      </div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;">
+      <button class="share-btn" onclick="sharePassport()">⬆ SHARE</button>
+      <button class="btn-edit" id="editToggleBtn" onclick="toggleEditor()">✏ EDIT BUILD</button>
+    </div>
+  </div>
+
+  <!-- Hero: viewer + info -->
+  <div class="passport-hero">
+    <div class="passport-viewer" id="passportViewer">
+      <div class="viewer-tabs">
+        <div class="vtab active" id="tab3d" onclick="switchView('3d')">3D</div>
+        <div class="vtab" id="tab2d-0" onclick="switchView('2d',0)">FRONT</div>
+        <div class="vtab" id="tab2d-1" onclick="switchView('2d',1)">SIDE</div>
+        <div class="vtab" id="tab2d-2" onclick="switchView('2d',2)">REAR</div>
+      </div>
+      <canvas id="passportCanvas"></canvas>
+      <img id="passport2dImg" class="passport-2d-img">
+      <div class="viewer-controls">
+        <button class="vbtn" onclick="resetCam()" title="Reset camera">⟳</button>
+        <button class="vbtn" id="wireBtn" onclick="toggleWire()" title="Wireframe">⬡</button>
+        <button class="vbtn" onclick="toggleAutoSpin()" title="Auto-spin">↻</button>
+      </div>
+    </div>
+
+    <div class="passport-info" id="passportInfo">
+      <div class="info-title-block fade-up">
+        <div class="info-car-name" id="pp-name">—</div>
+        <div class="info-car-sub" id="pp-sub">—</div>
+      </div>
+
+      <div class="fade-up fade-up-1">
+        <div class="field-label" style="margin-bottom:6px;">MARKET PRICE</div>
+        <div class="market-price" id="pp-price">$—</div>
+        <div class="price-change" id="pp-priceChange">▲ EST. VALUE</div>
+      </div>
+
+      <div class="spec-grid fade-up fade-up-2" id="pp-specGrid">
+        <!-- populated by JS -->
+      </div>
+
+      <div class="fade-up fade-up-3">
+        <div style="font-size:9px;letter-spacing:0.2em;color:var(--dim);margin-bottom:10px;">PERFORMANCE</div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="pp-bars">
+          <!-- stat bars -->
+        </div>
+      </div>
+
+      <!-- Editor panel (owner only) -->
+      <div class="editor-panel" id="editorPanel">
+        <div class="editor-tabs">
+          <button class="etab active" onclick="switchEditorTab('paint',this)">PAINT</button>
+          <button class="etab" onclick="switchEditorTab('rims',this)">RIMS</button>
+          <button class="etab" onclick="switchEditorTab('interior',this)">INTERIOR</button>
+        </div>
+        <div class="editor-body" id="editorBody">
+          <!-- populated per tab -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lower sections -->
+  <div class="passport-sections">
+    <div class="section-col">
+
+      <!-- Mods -->
+      <div>
+        <div class="section-header">
+          <div class="section-title-text">MODIFICATIONS</div>
+          <div id="pp-modCount" style="font-size:10px;letter-spacing:0.15em;color:var(--dim);"></div>
+        </div>
+        <div class="mods-grid" id="pp-mods"></div>
+      </div>
+
+      <!-- Ownership history -->
+      <div>
+        <div class="section-header">
+          <div class="section-title-text">OWNERSHIP HISTORY</div>
+          <div id="pp-ownersCount" style="font-size:10px;letter-spacing:0.15em;color:var(--dim);"></div>
+        </div>
+        <div class="ownership-list" id="pp-owners"></div>
+      </div>
+
+    </div>
+
+    <div class="section-col">
+
+      <!-- VIN Card -->
+      <div>
+        <div class="section-header">
+          <div class="section-title-text">VIN PASSPORT</div>
+        </div>
+        <div class="vin-card">
+          <div class="field-label">VEHICLE IDENTIFICATION NUMBER</div>
+          <div class="vin-number" id="pp-vin">—</div>
+          <div class="vin-decode" id="pp-vinDecode"></div>
+        </div>
+      </div>
+
+      <!-- Quick stats -->
+      <div>
+        <div class="section-header">
+          <div class="section-title-text">QUICK STATS</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;" id="pp-quickStats"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /screen-passport -->
+
+<script>
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let garage = [];         // all car passport objects
+let activeCar = null;    // currently viewed passport
+
+// 3D scene
+let ppScene, ppCamera, ppRenderer, ppCarGroup;
+let ppAnimId, autoSpin = true, showWire = false;
+let ppDrag = false, ppPrev = {x:0,y:0};
+let ppTheta=0.6, ppPhi=0.45, ppRadius=6;
+let ppTargetTheta=0.6, ppTargetPhi=0.45, ppTargetRadius=6;
+let ppHas3D = false;
+
+// Upload buffers
+let upload2DImages = [];    // array of data URLs
+let upload3DBlob = null;    // blob URL for GLB
+let upload3DName = '';
+
+// ════════════════════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════════════════════
+function genVIN(make, year) {
+  const chars = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+  const wmi = (make || 'UNK').replace(/[^A-Z0-9]/gi,'').toUpperCase().slice(0,3).padEnd(3,'0');
+  const yr = String(year||2000).slice(-2);
+  let seq = '';
+  for(let i=0;i<11;i++) seq += chars[Math.floor(Math.random()*chars.length)];
+  return (wmi + yr + seq).toUpperCase().slice(0,17).padEnd(17,'0');
+}
+
+function fmtMoney(n) {
+  return '$'+Number(n||0).toLocaleString();
+}
+
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toastStack').appendChild(el);
+  setTimeout(() => el.remove(), 2900);
+}
+
+function getModCategory(name) {
+  const n = name.toLowerCase();
+  if (/turbo|supercharger|exhaust|headers|intake|intercooler|boost|injector|ecu/i.test(n)) return 'perf';
+  if (/spoiler|wing|splitter|diffuser|lip|aero|canard|bumper|hood|fender/i.test(n)) return 'aero';
+  if (/wheel|rim|tire|brake|rotor|caliper/i.test(n)) return 'wheel';
+  if (/seat|interior|dash|steering|cage|harness/i.test(n)) return 'int';
+  return 'perf';
+}
+
+function getModCategoryLabel(cat) {
+  return {perf:'PERFORMANCE',aero:'AERO',wheel:'WHEELS',int:'INTERIOR'}[cat] || 'MOD';
+}
+
+// ════════════════════════════════════════════════════════
+//  UPLOAD HANDLERS
+// ════════════════════════════════════════════════════════
+function handle2DUpload(e) {
+  upload2DImages = [];
+  const prev = document.getElementById('preview-2d');
+  prev.innerHTML = '';
+  Array.from(e.target.files).slice(0,6).forEach(f => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      upload2DImages.push(ev.target.result);
+      const img = document.createElement('img');
+      img.src = ev.target.result;
+      img.style.cssText = 'height:70px;object-fit:cover;border:1px solid var(--border);';
+      prev.appendChild(img);
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function handle3DUpload(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  upload3DBlob = URL.createObjectURL(f);
+  upload3DName = f.name;
+  document.getElementById('preview-3d').textContent = '✓ ' + f.name;
+}
+
+// ════════════════════════════════════════════════════════
+//  MODAL
+// ════════════════════════════════════════════════════════
+function openModal() {
+  document.getElementById('uploadModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('uploadModal').classList.remove('open');
+}
+
+// drag over zones
+['zone-2d','zone-3d'].forEach(id => {
+  const z = document.getElementById(id);
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag'); });
+  z.addEventListener('dragleave', () => z.classList.remove('drag'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('drag'); });
+});
+
+// ════════════════════════════════════════════════════════
+//  CREATE PASSPORT
+// ════════════════════════════════════════════════════════
+function createPassport() {
+  const make   = document.getElementById('f-make').value.trim();
+  const year   = document.getElementById('f-year').value.trim();
+  const engine = document.getElementById('f-engine').value.trim();
+  const drive  = document.getElementById('f-drive').value.trim();
+  const hp     = document.getElementById('f-hp').value;
+  const torque = document.getElementById('f-torque').value;
+  const boost  = document.getElementById('f-boost').value;
+  const price  = document.getElementById('f-price').value;
+  const modsRaw= document.getElementById('f-mods').value;
+
+  if (!make) { toast('Enter a make / model name', 'error'); return; }
+
+  const mods = modsRaw.split(',').map(m=>m.trim()).filter(Boolean).map(m => ({
+    name: m, category: getModCategory(m),
+    brand: m.split(' ')[0],
+  }));
+
+  // Seed ownership history
+  const now = new Date();
+  const owners = [
+    { name: 'Factory / Original', date: year || '—', price: fmtMoney(price ? price*0.4 : 0) },
+    { name: 'Import Dealer',      date: String((+year||2000)+2), price: fmtMoney(price ? price*0.6 : 0) },
+    { name: player.name || 'YOU', date: now.getFullYear(), price: fmtMoney(price), current: true },
+  ];
+
+  const car = {
+    id: Date.now(),
+    make, year, engine, drive,
+    hp: hp || '—', torque: torque || '—', boost: boost || '—',
+    price: price || 0,
+    mods,
+    owners,
+    vin: genVIN(make, year),
+    images: [...upload2DImages],
+    model3D: upload3DBlob,
+    model3DName: upload3DName,
+    // editable properties
+    paintColor: '#e07a18',
+    rimStyle: 'mesh',
+    interiorColor: '#1a1a1a',
+  };
+
+  garage.push(car);
+  addCarCard(car);
+  closeModal();
+  resetForm();
+  toast(`${make} passport created!`, 'success');
+
+  // Auto-open the passport
+  openPassport(car);
+}
+
+function player() { return { name: 'YOU' }; }
+
+function resetForm() {
+  ['f-make','f-year','f-engine','f-drive','f-hp','f-torque','f-boost','f-price','f-mods']
+    .forEach(id => document.getElementById(id).value='');
+  document.getElementById('preview-2d').innerHTML = '';
+  document.getElementById('preview-3d').textContent = '';
+  upload2DImages = [];
+  upload3DBlob = null;
+  upload3DName = '';
+}
+
+// ════════════════════════════════════════════════════════
+//  GARAGE CARD
+// ════════════════════════════════════════════════════════
+function addCarCard(car) {
+  const grid = document.getElementById('carGrid');
+  const addBtn = grid.querySelector('.add-car-card');
+
+  const card = document.createElement('div');
+  card.className = 'car-card fade-up';
+  card.dataset.carId = car.id;
+
+  const imgHtml = car.images.length
+    ? `<img class="car-card-img" src="${car.images[0]}" alt="${car.make}">`
+    : `<div class="car-card-img-placeholder">🚗</div>`;
+
+  const specPills = [
+    car.drive && `<span class="spec-pill orange">${car.drive}</span>`,
+    car.hp !== '—' && `<span class="spec-pill">${car.hp} HP</span>`,
+    car.boost !== '—' && `<span class="spec-pill">${car.boost} PSI</span>`,
+  ].filter(Boolean).join('');
+
+  card.innerHTML = `
+    ${imgHtml}
+    <div class="car-card-body">
+      <div class="car-card-name">${car.make}</div>
+      <div class="car-card-vin">VIN · ${car.vin}</div>
+      <div class="car-card-specs">${specPills}</div>
+    </div>
+    <div class="car-card-footer">
+      <div class="car-price">${fmtMoney(car.price)}</div>
+      <div class="car-owners">${car.owners.length} OWNER${car.owners.length!==1?'S':''}</div>
+    </div>`;
+
+  card.addEventListener('click', () => openPassport(car));
+  grid.insertBefore(card, addBtn);
+}
+
+// ════════════════════════════════════════════════════════
+//  OPEN PASSPORT
+// ════════════════════════════════════════════════════════
+function openPassport(car) {
+  activeCar = car;
+  document.getElementById('screen-garage').style.display = 'none';
+  const pp = document.getElementById('screen-passport');
+  pp.style.display = 'flex';
+
+  // Header
+  document.getElementById('pp-topname').textContent = car.make;
+  document.getElementById('pp-topvin').textContent = 'VIN · ' + car.vin;
+  document.getElementById('pp-ownbadge').style.display = 'inline-flex';
+
+  // Title
+  document.getElementById('pp-name').textContent = car.make;
+  document.getElementById('pp-sub').textContent = [car.year, car.engine, car.drive].filter(Boolean).join(' · ');
+
+  // Price
+  document.getElementById('pp-price').textContent = fmtMoney(car.price);
+
+  // Spec grid
+  const specs = [
+    { label:'YEAR', val: car.year||'—', unit:'' },
+    { label:'HORSEPOWER', val: car.hp, unit:'HP' },
+    { label:'TORQUE', val: car.torque, unit:'FT-LB' },
+    { label:'BOOST', val: car.boost, unit:'PSI' },
+    { label:'OWNERS', val: car.owners.length, unit:'TOTAL' },
+    { label:'MODS', val: car.mods.length, unit:'INSTALLED' },
+  ];
+  document.getElementById('pp-specGrid').innerHTML = specs.map(s=>`
+    <div class="spec-cell">
+      <div class="spec-cell-label">${s.label}</div>
+      <div class="spec-cell-val">${s.val}</div>
+      <div class="spec-cell-unit">${s.unit}</div>
+    </div>`).join('');
+
+  // Stat bars
+  const maxHP = Math.max(1, +car.hp||1);
+  const bars = [
+    { label:'HORSEPOWER', val:car.hp, unit:'HP',    pct: Math.min(100, (+car.hp||0)/800*100) },
+    { label:'TORQUE',     val:car.torque, unit:'FT-LB', pct: Math.min(100, (+car.torque||0)/700*100) },
+    { label:'BOOST',      val:car.boost, unit:'PSI',    pct: Math.min(100, (+car.boost||0)/35*100) },
+  ];
+  document.getElementById('pp-bars').innerHTML = bars.map(b=>`
+    <div class="stat-bar-row">
+      <div class="stat-bar-header">
+        <span class="stat-bar-label">${b.label}</span>
+        <span class="stat-bar-value">${b.val} <span style="font-size:10px;color:var(--dim)">${b.unit}</span></span>
+      </div>
+      <div class="stat-bar-track">
+        <div class="stat-bar-fill" data-pct="${b.pct}" style="width:0%"></div>
+      </div>
+    </div>`).join('');
+
+  // Animate bars
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.stat-bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  });
+
+  // Mods
+  document.getElementById('pp-modCount').textContent = car.mods.length + ' ITEMS';
+  document.getElementById('pp-mods').innerHTML = car.mods.length
+    ? car.mods.map(m=>`
+      <div class="mod-row">
+        <div>
+          <div class="mod-name">${m.name}</div>
+        </div>
+        <div class="mod-tag ${m.category}">${getModCategoryLabel(m.category)}</div>
+      </div>`).join('')
+    : '<div style="font-size:11px;color:var(--dim);padding:8px 0;">No mods listed yet.</div>';
+
+  // Ownership
+  document.getElementById('pp-ownersCount').textContent = car.owners.length + ' PREVIOUS';
+  document.getElementById('pp-owners').innerHTML = car.owners.map((o,i)=>`
+    <div class="owner-row">
+      <div class="owner-num ${o.current?'current':''}">${i+1}</div>
+      <div class="owner-name">${o.name}${o.current?' <span style="font-size:9px;color:var(--cyan);">(CURRENT)</span>':''}</div>
+      <div class="owner-date">${o.date}</div>
+      <div class="owner-price">${o.price}</div>
+    </div>`).join('');
+
+  // VIN
+  document.getElementById('pp-vin').textContent = car.vin;
+  const vinParts = [
+    { chars: car.vin.slice(0,3), label:'WMI' },
+    { chars: car.vin.slice(3,9), label:'VDS' },
+    { chars: car.vin.slice(9,10), label:'YR' },
+    { chars: car.vin.slice(10,17), label:'SEQ' },
+  ];
+  document.getElementById('pp-vinDecode').innerHTML = vinParts.map(p=>`
+    <div class="vin-char">
+      <div class="vin-char-val">${p.chars}</div>
+      <div class="vin-char-label">${p.label}</div>
+    </div>`).join('');
+
+  // Quick stats
+  document.getElementById('pp-quickStats').innerHTML = [
+    ['ENGINE', car.engine||'—'],
+    ['DRIVETRAIN', car.drive||'—'],
+    ['MARKET VALUE', fmtMoney(car.price)],
+    ['PAINT', car.paintColor],
+    ['RIMS', car.rimStyle.toUpperCase()],
+  ].map(([k,v])=>`
+    <div style="display:flex;justify-content:space-between;font-size:11px;padding:7px 0;border-bottom:1px solid var(--border);">
+      <span style="letter-spacing:0.12em;color:var(--dim);">${k}</span>
+      <span style="color:var(--text);">${v}</span>
+    </div>`).join('');
+
+  // Initialize 3D viewer
+  init3DViewer(car);
+
+  // Editor hidden by default
+  document.getElementById('editorPanel').classList.remove('open');
+  renderEditorTab('paint');
+}
+
+function goGarage() {
+  document.getElementById('screen-passport').style.display = 'none';
+  document.getElementById('screen-garage').style.display = 'flex';
+  destroy3D();
+}
+
+// ════════════════════════════════════════════════════════
+//  3D VIEWER
+// ════════════════════════════════════════════════════════
+function init3DViewer(car) {
+  destroy3D();
+  const canvas = document.getElementById('passportCanvas');
+  const container = document.getElementById('passportViewer');
+
+  ppScene = new THREE.Scene();
+  ppScene.background = new THREE.Color(0x0f1014);
+  ppScene.fog = new THREE.FogExp2(0x0f1014, 0.04);
+
+  const w = container.clientWidth, h = container.clientHeight;
+  ppCamera = new THREE.PerspectiveCamera(42, w/h, 0.1, 100);
+  ppCamera.position.set(5, 2.5, 6);
+  ppCamera.lookAt(0,0,0);
+
+  ppRenderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+  ppRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  ppRenderer.setSize(w, h);
+  ppRenderer.shadowMap.enabled = true;
+
+  // Lights
+  ppScene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.2);
+  key.position.set(5, 8, 6); key.castShadow = true;
+  ppScene.add(key);
+  const rim = new THREE.DirectionalLight(0xff6600, 0.7);
+  rim.position.set(-6, 2, -4);
+  ppScene.add(rim);
+  const fill = new THREE.PointLight(0x00d4e8, 0.3, 20);
+  fill.position.set(-3, 4, 3);
+  ppScene.add(fill);
+  const under = new THREE.PointLight(0xe07a18, 0.2, 6);
+  under.position.set(0, -1, 0);
+  ppScene.add(under);
+
+  // Grid
+  const grid = new THREE.GridHelper(16, 32, 0x1e2430, 0x151a22);
+  grid.position.y = -0.72;
+  ppScene.add(grid);
+
+  // Shadow plane
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(10,10), new THREE.ShadowMaterial({opacity:0.35}));
+  sp.rotation.x = -Math.PI/2; sp.position.y = -0.71; sp.receiveShadow = true;
+  ppScene.add(sp);
+
+  ppHas3D = false;
+  if (car.model3D) {
+    loadGLTF(car);
+  } else {
+    buildGeneratedCar(car);
+  }
+
+  setupViewerControls();
+  animateViewer();
+
+  // 2D tab images
+  const img2d = document.getElementById('passport2dImg');
+  if (car.images.length > 0) {
+    img2d.src = car.images[0];
+  }
+
+  // Update tab visibility
+  ['tab2d-0','tab2d-1','tab2d-2'].forEach((id,i) => {
+    document.getElementById(id).style.display = car.images[i] ? '' : 'none';
+  });
+}
+
+function loadGLTF(car) {
+  // Dynamically import GLTFLoader via CDN
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+  script.onload = () => {
+    const loader = new THREE.GLTFLoader();
+    loader.load(car.model3D,
+      gltf => {
+        const model = gltf.scene;
+        // Scale to fit
+        const box = new THREE.Box3().setFromObject(model);
+        const sz = box.getSize(new THREE.Vector3()).length();
+        const scale = 4 / sz;
+        model.scale.setScalar(scale);
+        const center = box.getCenter(new THREE.Vector3()).multiplyScalar(scale);
+        model.position.sub(center);
+        model.position.y += 0.3;
+        model.traverse(n => { if(n.isMesh) { n.castShadow=true; n.receiveShadow=true; } });
+        if(ppCarGroup) ppScene.remove(ppCarGroup);
+        ppCarGroup = model;
+        ppScene.add(ppCarGroup);
+        ppHas3D = true;
+        toast('3D model loaded!', 'success');
+      },
+      null,
+      err => { toast('3D model failed — using generated car', 'error'); buildGeneratedCar(car); }
+    );
+  };
+  document.head.appendChild(script);
+}
+
+function buildGeneratedCar(car) {
+  if(ppCarGroup) ppScene.remove(ppCarGroup);
+  ppCarGroup = new THREE.Group();
+
+  const col = new THREE.Color(activeCar?.paintColor || '#e07a18');
+  const bodyMat  = new THREE.MeshStandardMaterial({color:col, metalness:0.55, roughness:0.35});
+  const blackMat = new THREE.MeshStandardMaterial({color:0x111111, metalness:0.4, roughness:0.6});
+  const glassMat = new THREE.MeshStandardMaterial({color:0x223344, metalness:0.1, roughness:0.05, transparent:true, opacity:0.55});
+  const tireMat  = new THREE.MeshStandardMaterial({color:0x0d0d0d, metalness:0.05, roughness:0.9});
+  const rimMat   = new THREE.MeshStandardMaterial({color:0x222222, metalness:0.85, roughness:0.2});
+  const wingMat  = new THREE.MeshStandardMaterial({color:0x111111, metalness:0.4, roughness:0.5});
+
+  function add(geo, mat, x=0,y=0,z=0, rx=0,ry=0,rz=0) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x,y,z); m.rotation.set(rx,ry,rz);
+    m.castShadow=true; m.receiveShadow=true;
+    ppCarGroup.add(m);
+    // Wire twin
+    const w = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:col,wireframe:true,opacity:0.08,transparent:true}));
+    w.position.copy(m.position); w.rotation.copy(m.rotation);
+    w.userData.isWire=true; w.visible=showWire;
+    ppCarGroup.add(w);
+    return m;
+  }
+
+  // Body
+  add(new THREE.BoxGeometry(2.0, 0.5, 4.35), bodyMat);
+  // Fenders
+  [-1,1].forEach(s => {
+    add(new THREE.BoxGeometry(0.15,0.36,0.75), bodyMat, s*1.07, -0.07, 1.28);
+    add(new THREE.BoxGeometry(0.16,0.36,0.88), bodyMat, s*1.08, -0.07,-1.26);
+  });
+  // Roof
+  add(new THREE.BoxGeometry(1.65, 0.42, 2.08), bodyMat, 0, 0.46, -0.17);
+  // Black hood
+  add(new THREE.BoxGeometry(1.9, 0.04, 1.9), blackMat, 0, 0.27, 0.97);
+  // Hood scoop
+  add(new THREE.BoxGeometry(0.3, 0.08, 0.44), blackMat, 0, 0.32, 0.78);
+  // Roof vent
+  add(new THREE.BoxGeometry(0.4, 0.03, 0.36), blackMat, 0, 0.69, -0.15);
+  // Windshield
+  const wsM = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.32, 0.05), glassMat);
+  wsM.position.set(0, 0.5, 0.87); wsM.rotation.x=-0.32; ppCarGroup.add(wsM);
+  const rgM = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.28, 0.05), glassMat);
+  rgM.position.set(0, 0.48,-1.22); rgM.rotation.x=0.4; ppCarGroup.add(rgM);
+  [-1,1].forEach(s => {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.32, 1.7), glassMat);
+    sw.position.set(s*0.82, 0.5, -0.17); ppCarGroup.add(sw);
+  });
+  // Front bumper
+  add(new THREE.BoxGeometry(2.06, 0.13, 0.19), blackMat, 0, -0.19, 2.27);
+  add(new THREE.BoxGeometry(1.84, 0.04, 0.22), blackMat, 0, -0.23, 2.38); // splitter
+  // Rear bumper
+  add(new THREE.BoxGeometry(2.04, 0.13, 0.17), blackMat, 0, -0.19,-2.27);
+  // Side skirts
+  [-1,1].forEach(s => add(new THREE.BoxGeometry(0.09,0.1,3.1), blackMat, s*1.04, -0.2, 0));
+  // Headlights
+  [-1,1].forEach(s => add(new THREE.BoxGeometry(0.32,0.1,0.06), new THREE.MeshStandardMaterial({color:0x99aacc,metalness:0.2,roughness:0.1,transparent:true,opacity:0.8}), s*0.62,-0.05,2.22));
+  // Taillights
+  [-1,1].forEach(s => add(new THREE.BoxGeometry(0.3,0.08,0.05), new THREE.MeshStandardMaterial({color:0xff1100,emissive:0x440000,emissiveIntensity:0.4,metalness:0.1,roughness:0.2}), s*0.64,-0.05,-2.22));
+  // GT Wing
+  add(new THREE.BoxGeometry(2.36, 0.06, 0.38), wingMat, 0, 1.01,-2.09);
+  [-1,1].forEach(s => {
+    add(new THREE.BoxGeometry(0.06, 0.62, 0.32), new THREE.MeshStandardMaterial({color:col,metalness:0.5,roughness:0.3}), s*1.14, 0.72,-2.09);
+    add(new THREE.BoxGeometry(0.05, 0.62, 0.05), wingMat, s*0.66, 0.72,-2.09);
+  });
+  // Wheels
+  [{x:-1.06,z:1.28},{x:1.06,z:1.28},{x:-1.08,z:-1.28},{x:1.08,z:-1.28}].forEach(w => {
+    add(new THREE.CylinderGeometry(0.31,0.31,0.24,24), tireMat, w.x,-0.24,w.z, 0,0,Math.PI/2);
+    add(new THREE.CylinderGeometry(0.22,0.22,0.25,8), rimMat,  w.x,-0.24,w.z, 0,0,Math.PI/2);
+    add(new THREE.CylinderGeometry(0.06,0.06,0.26,8), new THREE.MeshStandardMaterial({color:0x333333,metalness:0.9}), w.x,-0.24,w.z, 0,0,Math.PI/2);
+  });
+  // Underbody
+  add(new THREE.BoxGeometry(1.78, 0.04, 3.6), blackMat, 0, -0.24, 0);
+
+  ppScene.add(ppCarGroup);
+}
+
+function setupViewerControls() {
+  const canvas = document.getElementById('passportCanvas');
+  canvas.onmousedown = e => { ppDrag=true; ppPrev={x:e.clientX,y:e.clientY}; autoSpin=false; };
+  window.onmouseup = () => ppDrag=false;
+  window.onmousemove = e => {
+    if(!ppDrag) return;
+    ppTargetTheta -= (e.clientX-ppPrev.x)*0.008;
+    ppTargetPhi = Math.max(0.1, Math.min(1.4, ppTargetPhi-(e.clientY-ppPrev.y)*0.008));
+    ppPrev={x:e.clientX,y:e.clientY};
+  };
+  canvas.addEventListener('wheel', e => {
+    ppTargetRadius = Math.max(2.5, Math.min(14, ppTargetRadius+e.deltaY*0.008));
+    e.preventDefault();
+  }, {passive:false});
+  // Touch
+  let lt={x:0,y:0};
+  canvas.ontouchstart = e => { lt={x:e.touches[0].clientX,y:e.touches[0].clientY}; autoSpin=false; };
+  canvas.ontouchmove = e => {
+    ppTargetTheta -= (e.touches[0].clientX-lt.x)*0.008;
+    ppTargetPhi = Math.max(0.1,Math.min(1.4,ppTargetPhi-(e.touches[0].clientY-lt.y)*0.008));
+    lt={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    e.preventDefault();
+  };
+}
+
+function animateViewer() {
+  ppAnimId = requestAnimationFrame(animateViewer);
+  if(!ppRenderer) return;
+
+  if(autoSpin) ppTargetTheta += 0.004;
+
+  ppTheta   += (ppTargetTheta-ppTheta)*0.06;
+  ppPhi     += (ppTargetPhi-ppPhi)*0.06;
+  ppRadius  += (ppTargetRadius-ppRadius)*0.06;
+
+  ppCamera.position.set(
+    ppRadius * Math.sin(ppTheta) * Math.cos(ppPhi),
+    ppRadius * Math.sin(ppPhi),
+    ppRadius * Math.cos(ppTheta) * Math.cos(ppPhi)
+  );
+  ppCamera.lookAt(0, 0.2, 0);
+
+  // Pulse rings (if any)
+  const t = Date.now()*0.001;
+  ppScene.children.forEach(c => {
+    if(c.userData.isPulseRing) {
+      c.material.opacity = 0.3 + 0.25*Math.sin(t*2+c.userData.phase);
+      c.lookAt(ppCamera.position);
+    }
+  });
+
+  ppRenderer.render(ppScene, ppCamera);
+}
+
+function destroy3D() {
+  if(ppAnimId) { cancelAnimationFrame(ppAnimId); ppAnimId=null; }
+  if(ppRenderer) { ppRenderer.dispose(); ppRenderer=null; }
+  ppScene=null; ppCamera=null; ppCarGroup=null;
+}
+
+function resetCam() { ppTargetTheta=0.6; ppTargetPhi=0.45; ppTargetRadius=6; autoSpin=true; }
+function toggleWire() {
+  showWire = !showWire;
+  if(ppCarGroup) ppCarGroup.traverse(n => { if(n.userData.isWire) n.visible=showWire; });
+  toast(showWire?'Wireframe on':'Wireframe off');
+}
+function toggleAutoSpin() { autoSpin=!autoSpin; toast(autoSpin?'Auto-spin on':'Auto-spin off'); }
+
+// resize
+window.addEventListener('resize', () => {
+  if(!ppRenderer) return;
+  const c = document.getElementById('passportViewer');
+  ppRenderer.setSize(c.clientWidth, c.clientHeight);
+  ppCamera.aspect = c.clientWidth/c.clientHeight;
+  ppCamera.updateProjectionMatrix();
+});
+
+// ════════════════════════════════════════════════════════
+//  VIEW SWITCHING (3D / 2D images)
+// ════════════════════════════════════════════════════════
+function switchView(mode, idx) {
+  const canvas = document.getElementById('passportCanvas');
+  const img2d  = document.getElementById('passport2dImg');
+  document.querySelectorAll('.vtab').forEach(t=>t.classList.remove('active'));
+
+  if(mode==='3d') {
+    canvas.style.display='block';
+    img2d.style.display='none';
+    document.getElementById('tab3d').classList.add('active');
+    autoSpin=true;
+  } else {
+    if(!activeCar.images[idx]) return;
+    canvas.style.display='none';
+    img2d.style.display='block';
+    img2d.src = activeCar.images[idx];
+    document.getElementById(`tab2d-${idx}`)?.classList.add('active');
+    autoSpin=false;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  EDITOR
+// ════════════════════════════════════════════════════════
+function toggleEditor() {
+  const panel = document.getElementById('editorPanel');
+  panel.classList.toggle('open');
+  document.getElementById('editToggleBtn').textContent =
+    panel.classList.contains('open') ? '✕ CLOSE EDITOR' : '✏ EDIT BUILD';
+}
+
+const PAINTS = [
+  '#e07a18','#c94a1a','#d4a017','#ef4444','#3b82f6',
+  '#10b981','#8b5cf6','#ec4899','#f5f5f0','#111111',
+  '#00d4e8','#1f2937',
+];
+
+const RIMS = [
+  { id:'mesh', icon:'⬡', label:'MESH' },
+  { id:'spoke', icon:'✳', label:'SPOKE' },
+  { id:'deep', icon:'◎', label:'DEEP DISH' },
+  { id:'work', icon:'✦', label:'WORK' },
+  { id:'splits', icon:'⊕', label:'SPLIT 5' },
+  { id:'mono', icon:'●', label:'MONO' },
+];
+
+const INTERIORS = [
+  '#1a1a1a','#2a1f1f','#1f2a1f','#1a1f2a',
+  '#4a2a00','#2a002a','#f5f0e8','#d4a017',
+];
+
+function switchEditorTab(tab, btn) {
+  document.querySelectorAll('.etab').forEach(e=>e.classList.remove('active'));
+  btn.classList.add('active');
+  renderEditorTab(tab);
+}
+
+function renderEditorTab(tab) {
+  const body = document.getElementById('editorBody');
+  if(tab==='paint') {
+    body.innerHTML = `
+      <div style="font-size:9px;letter-spacing:0.2em;color:var(--dim);margin-bottom:8px;">SELECT PAINT COLOR</div>
+      <div class="color-swatches" id="paintSwatches">
+        ${PAINTS.map(c=>`<div class="swatch ${activeCar?.paintColor===c?'active':''}" style="background:${c}" data-color="${c}" onclick="applyPaint('${c}')"></div>`).join('')}
+      </div>
+      <input type="color" id="customPaintInput" value="${activeCar?.paintColor||'#e07a18'}" style="width:100%;height:36px;border:1px solid var(--border);background:var(--ink2);margin-top:8px;cursor:pointer;" onchange="applyPaint(this.value)">
+      <div style="font-size:9px;color:var(--dim);margin-top:4px;">Custom color picker</div>`;
+  } else if(tab==='rims') {
+    body.innerHTML = `
+      <div style="font-size:9px;letter-spacing:0.2em;color:var(--dim);margin-bottom:8px;">SELECT RIM STYLE</div>
+      <div class="rim-options">
+        ${RIMS.map(r=>`
+          <div class="rim-opt ${activeCar?.rimStyle===r.id?'active':''}" onclick="applyRim('${r.id}',this)">
+            <div class="rim-icon">${r.icon}</div>
+            ${r.label}
+          </div>`).join('')}
+      </div>`;
+  } else if(tab==='interior') {
+    body.innerHTML = `
+      <div style="font-size:9px;letter-spacing:0.2em;color:var(--dim);margin-bottom:8px;">INTERIOR ACCENT COLOR</div>
+      <div class="color-swatches">
+        ${INTERIORS.map(c=>`<div class="swatch ${activeCar?.interiorColor===c?'active':''}" style="background:${c}" data-color="${c}" onclick="applyInterior('${c}')"></div>`).join('')}
+      </div>
+      <div style="font-size:10px;color:var(--dim);margin-top:12px;line-height:1.5;">
+        Interior stitching, seat bolsters, and trim will reflect this color.
+        Upload a custom 3D model to see full interior edits in 3D.
+      </div>`;
+  }
+}
+
+function applyPaint(color) {
+  if(!activeCar) return;
+  activeCar.paintColor = color;
+  // Update 3D model material
+  if(ppCarGroup) {
+    const col = new THREE.Color(color);
+    ppCarGroup.traverse(n => {
+      if(n.isMesh && n.material && !n.userData.isWire) {
+        const c = n.material.color;
+        // Only recolor orange/body parts (avoid black, glass)
+        if(c.r > 0.35 && c.g < 0.6 && c.b < 0.4) {
+          n.material.color.set(col);
+          n.material.needsUpdate = true;
+        }
+      }
+    });
+  }
+  renderEditorTab('paint');
+  toast(`Paint applied: ${color}`, 'success');
+}
+
+function applyRim(style, el) {
+  if(!activeCar) return;
+  activeCar.rimStyle = style;
+  document.querySelectorAll('.rim-opt').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  toast(`Rim style: ${style.toUpperCase()}`, 'success');
+}
+
+function applyInterior(color) {
+  if(!activeCar) return;
+  activeCar.interiorColor = color;
+  renderEditorTab('interior');
+  toast(`Interior updated`, 'success');
+}
+
+// ════════════════════════════════════════════════════════
+//  SHARE
+// ════════════════════════════════════════════════════════
+function sharePassport() {
+  const text = `${activeCar.make} · ${activeCar.year} · ${fmtMoney(activeCar.price)} · VIN: ${activeCar.vin}`;
+  if(navigator.clipboard) {
+    navigator.clipboard.writeText(text + ' | CarPassport');
+    toast('Passport info copied to clipboard!', 'success');
+  } else {
+    toast('Share: ' + text);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  DEMO CAR — pre-loaded R34
+// ════════════════════════════════════════════════════════
+function loadDemoCar() {
+  const demo = {
+    id: 0,
+    make: 'Nissan Skyline R34 GT-R', year:'1999',
+    engine:'RB26DETT 2.6L Twin Turbo', drive:'ATTESA E-TS AWD',
+    hp:'550', torque:'460', boost:'20',
+    price: 95000,
+    mods: [
+      {name:'HKS GT-SS Turbo Kit (x2)',     category:'perf'},
+      {name:'Nismo 740cc Injectors',         category:'perf'},
+      {name:'ARC Aluminum Intercooler',      category:'perf'},
+      {name:'Tomei Expreme Exhaust',         category:'perf'},
+      {name:'Works Bell Rapfix Steering',    category:'int'},
+      {name:'Nismo Carbon Fiber Hood',       category:'aero'},
+      {name:'RE Amemiya GT Wing',            category:'aero'},
+      {name:'Work Wheels Emotion CR Kiwami', category:'wheel'},
+      {name:'Endless 6-Pot Brake Kit',       category:'wheel'},
+      {name:'Cusco Zero-2A Coilovers',       category:'perf'},
+    ],
+    owners: [
+      {name:'Nissan Motor Co.',    date:'1999', price:'$45,000'},
+      {name:'JDM Import USA',      date:'2008', price:'$38,000'},
+      {name:'Private Collector',   date:'2014', price:'$62,000'},
+      {name:'YOU',                 date:'2024', price:'$95,000', current:true},
+    ],
+    vin: genVIN('NIS',1999),
+    images: [],
+    model3D: null,
+    paintColor: '#e07a18',
+    rimStyle: 'work',
+    interiorColor: '#2a1f1f',
+  };
+  garage.push(demo);
+  addCarCard(demo);
+}
+
+loadDemoCar();
+</script>
+</body>
+</html>
