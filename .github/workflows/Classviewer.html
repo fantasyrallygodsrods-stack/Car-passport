@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAR CLASS VIEWER</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0b0c0f;
+  --paper: #f0ede6;
+  --rust: #c94a1a;
+  --rust2: #e8621e;
+  --steel: #3a4a5c;
+  --chrome: #8fa3b8;
+  --dim: #9a9080;
+  --green: #2a7a3b;
+  --yellow: #c8960a;
+  --blue: #1a4a8a;
+  --red: #b81a1a;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 56px 1fr;
+  grid-template-columns: 280px 1fr 240px;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  grid-column: 1 / -1;
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 3px solid var(--rust);
+  position: relative;
+}
+header::after {
+  content: '';
+  position: absolute;
+  bottom: -6px; left: 0; right: 0; height: 2px;
+  background: var(--ink);
+}
+.header-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+.header-title span { color: var(--rust); }
+.header-badge {
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.header-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.hdr-btn {
+  background: var(--ink); color: var(--paper);
+  border: none; padding: 5px 14px;
+  font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: 0.1em; cursor: pointer;
+  text-transform: uppercase; transition: all 0.15s;
+}
+.hdr-btn:hover { background: var(--rust); }
+.hdr-btn.active { background: var(--rust); }
+
+/* ── LEFT: CLASS SELECTOR ── */
+.panel-left {
+  background: #111318;
+  border-right: 1px solid #1e2430;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.panel-label {
+  font-size: 9px; letter-spacing: 0.35em;
+  color: var(--dim); text-transform: uppercase;
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid #1e2430;
+}
+
+.class-list { flex: 1; overflow-y: auto; }
+.class-item {
+  padding: 0;
+  border-bottom: 1px solid #1e2430;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.class-item:hover { background: #181c24; }
+.class-item.active { background: #1a1f2c; }
+.class-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--rust);
+}
+.class-item-inner {
+  padding: 14px 16px 12px 20px;
+}
+.class-name {
+  font-family: var(--font-display);
+  font-size: 22px; letter-spacing: 0.1em;
+  color: var(--paper); line-height: 1;
+}
+.class-item.active .class-name { color: var(--rust2); }
+.class-subtitle {
+  font-size: 10px; color: var(--dim);
+  letter-spacing: 0.15em; margin-top: 2px;
+  text-transform: uppercase;
+}
+.class-preview {
+  width: 100%; height: 70px;
+  position: relative; overflow: hidden;
+}
+.class-preview canvas {
+  width: 100%; height: 100%;
+  display: block;
+}
+.class-stats-mini {
+  padding: 8px 16px 12px 20px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.stat-mini {
+  font-size: 9px;
+  display: flex; gap: 4px; align-items: center;
+}
+.stat-mini-label { color: var(--dim); letter-spacing: 0.1em; width: 38px; }
+.stat-mini-bar {
+  flex: 1; height: 3px; background: #2a3040;
+}
+.stat-mini-fill { height: 100%; }
+
+/* ── CENTER: 3D VIEWPORT ── */
+.viewport {
+  position: relative;
+  background: #0b0c0f;
+  overflow: hidden;
+}
+#threeCanvas { width: 100%; height: 100%; display: block; }
+
+.viewport-hud {
+  position: absolute;
+  top: 16px; left: 16px;
+  pointer-events: none;
+}
+.vp-class-name {
+  font-family: var(--font-display);
+  font-size: 52px; letter-spacing: 0.08em;
+  color: rgba(240,237,230,0.06);
+  line-height: 1; user-select: none;
+}
+.vp-hint {
+  position: absolute;
+  bottom: 16px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px; color: var(--dim);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  pointer-events: none;
+  display: flex; gap: 20px;
+}
+.vp-hint span { display: flex; align-items: center; gap: 4px; }
+.vp-hint-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.part-tooltip {
+  position: absolute;
+  background: var(--paper); color: var(--ink);
+  padding: 6px 10px;
+  font-size: 11px; letter-spacing: 0.1em;
+  pointer-events: none;
+  display: none;
+  border-left: 3px solid var(--rust);
+  white-space: nowrap;
+}
+
+/* ── RIGHT: PART INSPECTOR ── */
+.panel-right {
+  background: #111318;
+  border-left: 1px solid #1e2430;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.inspector-header {
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid #1e2430;
+}
+.inspector-class {
+  font-family: var(--font-display);
+  font-size: 20px; letter-spacing: 0.1em;
+  color: var(--rust2);
+}
+.inspector-sub {
+  font-size: 9px; color: var(--dim);
+  letter-spacing: 0.2em; margin-top: 2px;
+  text-transform: uppercase;
+}
+
+.parts-list {
+  flex: 1; overflow-y: auto;
+  padding: 8px 0;
+}
+.part-row {
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; transition: background 0.12s;
+  border-bottom: 1px solid #181c24;
+}
+.part-row:hover { background: #181c24; }
+.part-row.highlighted { background: #1e2430; }
+.part-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0; border: 1px solid rgba(255,255,255,0.15);
+}
+.part-info { flex: 1; min-width: 0; }
+.part-name {
+  font-size: 12px; letter-spacing: 0.08em;
+  color: var(--paper); text-transform: uppercase;
+}
+.part-coords {
+  font-size: 9px; color: var(--dim);
+  letter-spacing: 0.05em; margin-top: 1px;
+}
+.part-tag {
+  font-size: 9px; padding: 2px 6px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid; flex-shrink: 0;
+}
+
+.section-divider {
+  padding: 10px 16px 6px;
+  font-size: 9px; color: var(--dim);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  border-top: 1px solid #1e2430;
+}
+
+.stat-block {
+  padding: 8px 16px;
+}
+.stat-line {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 7px;
+}
+.stat-key { font-size: 10px; color: var(--dim); letter-spacing: 0.1em; }
+.stat-value { font-family: var(--font-display); font-size: 16px; color: var(--paper); }
+.stat-bar-wrap {
+  height: 3px; background: #2a3040;
+  margin-top: 2px; margin-bottom: 8px;
+}
+.stat-bar-fill {
+  height: 100%;
+  background: var(--rust);
+  transition: width 0.4s ease;
+}
+
+.view-btns {
+  padding: 10px 12px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  border-top: 1px solid #1e2430;
+}
+.view-btn {
+  background: #1a1f2c; color: var(--chrome);
+  border: 1px solid #2a3040;
+  padding: 7px 0; font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.1em;
+  cursor: pointer; text-transform: uppercase;
+  transition: all 0.15s; text-align: center;
+}
+.view-btn:hover { border-color: var(--rust); color: var(--rust2); }
+.view-btn.active { background: var(--rust); color: #fff; border-color: var(--rust); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a3040; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">CAR <span>CLASS</span> VIEWER</div>
+    <div class="header-badge">A-Pex Engines · Dot Plotter Integration</div>
+  </div>
+  <div class="header-controls">
+    <button class="hdr-btn active" id="btnWire" onclick="toggleWire()">WIREFRAME</button>
+    <button class="hdr-btn" id="btnParts" onclick="toggleParts()">HIDE PARTS</button>
+    <button class="hdr-btn" id="btnExplode" onclick="toggleExplode()">EXPLODE</button>
+    <button class="hdr-btn" onclick="resetCamera()">RESET CAM</button>
+  </div>
+</header>
+
+<!-- LEFT -->
+<div class="panel-left">
+  <div class="panel-label">Car Classes</div>
+  <div class="class-list" id="classList"></div>
+</div>
+
+<!-- CENTER -->
+<div class="viewport">
+  <div class="viewport-hud">
+    <div class="vp-class-name" id="vpClassName">HATCH</div>
+  </div>
+  <canvas id="threeCanvas"></canvas>
+  <div class="vp-hint">
+    <span><span class="vp-hint-dot" style="background:#ef4444"></span>WHEEL</span>
+    <span><span class="vp-hint-dot" style="background:#3b82f6"></span>BUMPER</span>
+    <span><span class="vp-hint-dot" style="background:#22c55e"></span>SPOILER</span>
+    <span><span class="vp-hint-dot" style="background:#eab308"></span>HOOD</span>
+  </div>
+  <div class="part-tooltip" id="partTooltip"></div>
+</div>
+
+<!-- RIGHT -->
+<div class="panel-right">
+  <div class="inspector-header">
+    <div class="inspector-class" id="inspClass">HATCHBACK</div>
+    <div class="inspector-sub" id="inspSub">4 PART SLOTS · CLASS A</div>
+  </div>
+  <div class="parts-list" id="partsList"></div>
+  <div class="section-divider">Performance Base</div>
+  <div class="stat-block" id="statBlock"></div>
+  <div class="view-btns">
+    <button class="view-btn active" id="vbFront" onclick="setView('front')">FRONT</button>
+    <button class="view-btn" id="vbSide" onclick="setView('side')">SIDE</button>
+    <button class="view-btn" id="vbTop" onclick="setView('top')">TOP</button>
+    <button class="view-btn" id="vbIso" onclick="setView('iso')">ISO</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ════════════════════════════════════════════════
+//  CAR CLASS DATA — derived from dot-plotter logic
+//  Parts: wheel(red), bumper(blue), spoiler(green), hood(yellow)
+//  All classes use orange/black R34 Skyline visual language
+// ════════════════════════════════════════════════
+const ORANGE = 0xe07a18;
+const CAR_CLASSES = {
+  hatch: {
+    name: 'STREET R',
+    subtitle: 'RWD · TURBO',
+    tier: 'CLASS A',
+    liveryStyle: 'dragon',
+    stats: { speed:72, accel:75, handling:88, weight:60, boost:55 },
+    color: ORANGE,
+    body: { w:1.8, h:0.55, l:3.6, roofH:0.5, roofOff:-0.1, roofW:1.5, roofL:2.0 },
+    // Part attachment dots: {x, y, z, label}
+    parts: {
+      wheel:   [ {x:-0.95,y:-0.28,z: 1.1,label:'FR Wheel'}, {x: 0.95,y:-0.28,z: 1.1,label:'FL Wheel'},
+                 {x:-0.95,y:-0.28,z:-1.1,label:'RR Wheel'}, {x: 0.95,y:-0.28,z:-1.1,label:'RL Wheel'} ],
+      bumper:  [ {x:0,y:-0.05,z: 1.95,label:'Front Bumper'}, {x:0,y:-0.05,z:-1.95,label:'Rear Bumper'} ],
+      spoiler: [ {x:0,y: 0.42,z:-1.7, label:'Rear Wing'} ],
+      hood:    [ {x:0,y: 0.3, z: 1.1, label:'Hood Scoop'} ],
+    }
+  },
+  muscle: {
+    name: 'DEMON R',
+    subtitle: 'RWD · V8 TURBO',
+    tier: 'CLASS S',
+    liveryStyle: 'skull',
+    stats: { speed:90, accel:88, handling:60, weight:82, boost:85 },
+    color: ORANGE,
+    body: { w:2.0, h:0.52, l:4.4, roofH:0.42, roofOff:-0.2, roofW:1.7, roofL:2.2 },
+    parts: {
+      wheel:   [ {x:-1.05,y:-0.26,z: 1.3,label:'FR Wheel'}, {x: 1.05,y:-0.26,z: 1.3,label:'FL Wheel'},
+                 {x:-1.05,y:-0.26,z:-1.3,label:'RR Wheel'}, {x: 1.05,y:-0.26,z:-1.3,label:'RL Wheel'} ],
+      bumper:  [ {x:0,y:-0.0,z: 2.3,label:'Front Bumper'}, {x:0,y:-0.0,z:-2.3,label:'Rear Bumper'} ],
+      spoiler: [ {x:0,y: 0.38,z:-2.0,label:'Ducktail Spoiler'}, {x:-0.7,y:0.38,z:-2.0,label:'Spoiler L'}, {x:0.7,y:0.38,z:-2.0,label:'Spoiler R'} ],
+      hood:    [ {x:0,y: 0.28,z: 0.8,label:'Hood Scoop'}, {x:0,y:0.3,z:0.2,label:'Hood Center'} ],
+    }
+  },
+  tuner: {
+    name: 'RALLY R',
+    subtitle: 'AWD · SEQUENTIAL',
+    tier: 'CLASS A+',
+    liveryStyle: 'tribal',
+    stats: { speed:82, accel:80, handling:85, weight:68, boost:78 },
+    color: ORANGE,
+    body: { w:1.85, h:0.5, l:4.1, roofH:0.44, roofOff:-0.15, roofW:1.6, roofL:2.1 },
+    parts: {
+      wheel:   [ {x:-0.98,y:-0.25,z: 1.2,label:'FR Wheel'}, {x: 0.98,y:-0.25,z: 1.2,label:'FL Wheel'},
+                 {x:-0.98,y:-0.25,z:-1.2,label:'RR Wheel'}, {x: 0.98,y:-0.25,z:-1.2,label:'RL Wheel'} ],
+      bumper:  [ {x:0,y:0.0,z: 2.15,label:'Aero Front'}, {x:-0.6,y:0.0,z:2.15,label:'Splitter L'}, {x:0.6,y:0.0,z:2.15,label:'Splitter R'},
+                 {x:0,y:0.0,z:-2.15,label:'Rear Diffuser'} ],
+      spoiler: [ {x:0,y:0.5,z:-1.8,label:'GT Wing'}, {x:-0.85,y:0.5,z:-1.8,label:'Wing End L'}, {x:0.85,y:0.5,z:-1.8,label:'Wing End R'} ],
+      hood:    [ {x:0,y:0.28,z:0.9,label:'Vented Hood'} ],
+    }
+  },
+  super: {
+    name: 'APEX R',
+    subtitle: 'AWD · TWIN TURBO',
+    tier: 'CLASS SS',
+    liveryStyle: 'claw',
+    stats: { speed:98, accel:95, handling:92, weight:74, boost:95 },
+    color: ORANGE,
+    body: { w:2.0, h:0.4, l:4.5, roofH:0.34, roofOff:-0.05, roofW:1.6, roofL:1.8 },
+    parts: {
+      wheel:   [ {x:-1.05,y:-0.2,z: 1.35,label:'FR Wheel'}, {x: 1.05,y:-0.2,z: 1.35,label:'FL Wheel'},
+                 {x:-1.1,y:-0.2,z:-1.35,label:'RR Wheel'},  {x: 1.1,y:-0.2,z:-1.35,label:'RL Wheel'} ],
+      bumper:  [ {x:0,y:0.05,z:2.3,label:'Aero Splitter'}, {x:-0.8,y:0.05,z:2.3,label:'Canard L'}, {x:0.8,y:0.05,z:2.3,label:'Canard R'},
+                 {x:0,y:0.08,z:-2.3,label:'Rear Diffuser'} ],
+      spoiler: [ {x:0,y:0.44,z:-2.1,label:'Active Wing'}, {x:-0.95,y:0.44,z:-2.1,label:'Wing End L'}, {x:0.95,y:0.44,z:-2.1,label:'Wing End R'} ],
+      hood:    [ {x:0,y:0.22,z:0.5,label:'Engine Lid'}, {x:-0.5,y:0.22,z:0.5,label:'Air Intake L'}, {x:0.5,y:0.22,z:0.5,label:'Air Intake R'} ],
+    }
+  }
+};
+
+const PART_COLORS = { wheel:0xef4444, bumper:0x3b82f6, spoiler:0x22c55e, hood:0xeab308 };
+const PART_CSS    = { wheel:'#ef4444', bumper:'#3b82f6', spoiler:'#22c55e', hood:'#eab308' };
+const PART_TAGS   = { wheel:'WHEEL', bumper:'BUMPER', spoiler:'SPOILER', hood:'HOOD' };
+
+// ════════════════════════════════════════════════
+//  THREE.JS SETUP
+// ════════════════════════════════════════════════
+const canvas = document.getElementById('threeCanvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0c0f);
+scene.fog = new THREE.FogExp2(0x0b0c0f, 0.04);
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(5, 3, 7);
+camera.lookAt(0, 0, 0);
+
+// Lights
+const ambient = new THREE.AmbientLight(0xffffff, 0.3);
+scene.add(ambient);
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+dirLight.position.set(5, 8, 5);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+scene.add(dirLight);
+
+const rimLight = new THREE.DirectionalLight(0xff5500, 0.7);
+rimLight.position.set(-6, 2, -4);
+scene.add(rimLight);
+
+const fillLight = new THREE.PointLight(0xff8833, 0.3, 20);
+fillLight.position.set(-3, 3, 3);
+scene.add(fillLight);
+
+// Additional key light from front for the orange to pop
+const frontLight = new THREE.DirectionalLight(0xffffff, 0.5);
+frontLight.position.set(0, 4, 8);
+scene.add(frontLight);
+
+// Grid floor
+const gridHelper = new THREE.GridHelper(20, 40, 0x1e2430, 0x151a22);
+gridHelper.position.y = -0.7;
+scene.add(gridHelper);
+
+// Shadow plane
+const shadowGeo = new THREE.PlaneGeometry(12, 12);
+const shadowMat = new THREE.ShadowMaterial({ opacity: 0.3 });
+const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+shadowPlane.rotation.x = -Math.PI/2;
+shadowPlane.position.y = -0.69;
+shadowPlane.receiveShadow = true;
+scene.add(shadowPlane);
+
+// ── Orbit controls (manual) ──
+let isDragging = false, lastX = 0, lastY = 0;
+let theta = 0.6, phi = 0.5, radius = 8;
+let targetTheta = theta, targetPhi = phi, targetRadius = radius;
+
+canvas.addEventListener('mousedown', e => { isDragging=true; lastX=e.clientX; lastY=e.clientY; });
+window.addEventListener('mouseup',   () => { isDragging=false; });
+window.addEventListener('mousemove', e => {
+  if (!isDragging) { checkHover(e); return; }
+  const dx = e.clientX-lastX, dy = e.clientY-lastY;
+  targetTheta -= dx*0.008; targetPhi = Math.max(0.1, Math.min(1.4, targetPhi-dy*0.008));
+  lastX=e.clientX; lastY=e.clientY;
+});
+canvas.addEventListener('wheel', e => {
+  targetRadius = Math.max(3, Math.min(14, targetRadius + e.deltaY*0.01));
+  e.preventDefault();
+}, {passive:false});
+
+// Touch
+let lastTouchX=0, lastTouchY=0;
+canvas.addEventListener('touchstart', e => { lastTouchX=e.touches[0].clientX; lastTouchY=e.touches[0].clientY; });
+canvas.addEventListener('touchmove', e => {
+  const dx=e.touches[0].clientX-lastTouchX, dy=e.touches[0].clientY-lastTouchY;
+  targetTheta -= dx*0.008; targetPhi = Math.max(0.1, Math.min(1.4, targetPhi-dy*0.008));
+  lastTouchX=e.touches[0].clientX; lastTouchY=e.touches[0].clientY;
+  e.preventDefault();
+},{passive:false});
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+let currentClass = 'hatch';
+let showWireframe = true;
+let showPartDots  = true;
+let exploded = false;
+let carGroup = null;
+let partDots = [];  // {mesh, partType, label, basePos}
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hoveredDot = null;
+
+// ════════════════════════════════════════════════
+//  BUILD CAR — R34 Skyline orange/black aesthetic
+// ════════════════════════════════════════════════
+function buildCar(classKey) {
+  if (carGroup) { scene.remove(carGroup); }
+  partDots = [];
+  carGroup = new THREE.Group();
+
+  const cls = CAR_CLASSES[classKey];
+  const b = cls.body;
+
+  // ── MATERIALS ──
+  const orangeMat  = new THREE.MeshStandardMaterial({ color:0xe07a18, metalness:0.55, roughness:0.38 });
+  const blackMat   = new THREE.MeshStandardMaterial({ color:0x111111, metalness:0.4,  roughness:0.6  });
+  const darkMat    = new THREE.MeshStandardMaterial({ color:0x1a1a1a, metalness:0.3,  roughness:0.7  });
+  const glassMat   = new THREE.MeshStandardMaterial({ color:0x223344, metalness:0.1,  roughness:0.05, transparent:true, opacity:0.55 });
+  const rimMat     = new THREE.MeshStandardMaterial({ color:0x222222, metalness:0.8,  roughness:0.25 });
+  const tireMat    = new THREE.MeshStandardMaterial({ color:0x0d0d0d, metalness:0.05, roughness:0.92 });
+  const wingMat    = new THREE.MeshStandardMaterial({ color:0x111111, metalness:0.45, roughness:0.5  });
+  const orangeAcct = new THREE.MeshStandardMaterial({ color:0xff8822, metalness:0.6,  roughness:0.3, emissive:0x331100, emissiveIntensity:0.1 });
+
+  function addWire(geo, mesh) {
+    const w = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:0xe07a18, wireframe:true, opacity:0.12, transparent:true }));
+    w.position.copy(mesh.position); w.rotation.copy(mesh.rotation);
+    w.userData.isWire = true; w.visible = showWireframe;
+    carGroup.add(w);
+  }
+  function addMesh(geo, mat, px=0,py=0,pz=0, rx=0,ry=0,rz=0, shadow=true) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(px,py,pz); m.rotation.set(rx,ry,rz);
+    if(shadow) { m.castShadow=true; m.receiveShadow=true; }
+    carGroup.add(m); addWire(geo,m); return m;
+  }
+
+  const BY = -b.h/2; // bottom y of body
+
+  // ── MAIN BODY (low, wide coupe shape) ──
+  addMesh(new THREE.BoxGeometry(b.w, b.h, b.l), orangeMat, 0,0,0);
+
+  // ── WIDE BODY FENDERS (flared arches from images) ──
+  const fenderW = 0.14, fenderH = b.h*0.7;
+  [-1,1].forEach(side => {
+    // front fender flare
+    addMesh(new THREE.BoxGeometry(fenderW, fenderH, 0.72), orangeMat, side*(b.w/2+fenderW/2-0.01), BY+fenderH/2, b.l*0.29);
+    // rear fender flare (wider — visible in all images)
+    addMesh(new THREE.BoxGeometry(fenderW+0.04, fenderH, 0.85), orangeMat, side*(b.w/2+fenderW/2+0.01), BY+fenderH/2, -b.l*0.28);
+  });
+
+  // ── ROOF (fastback slope) ──
+  addMesh(new THREE.BoxGeometry(b.roofW, b.roofH, b.roofL), orangeMat, 0, b.h/2+b.roofH/2, b.roofOff);
+
+  // ── MATTE BLACK HOOD (prominent in every reference image) ──
+  const hoodGeo = new THREE.BoxGeometry(b.w*0.94, 0.035, b.l*0.44);
+  addMesh(hoodGeo, blackMat, 0, b.h/2+0.018, b.l*0.
